@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1240" height="880" viewBox="0 0 1240 880"
+     font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <!-- all parts drawn vertically from (0,0) to (0,100) -->
+    <g id="res" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V30 L8,33.3 L-8,40 L8,46.7 L-8,53.3 L8,60 L-8,66.7 L0,70 V100"/>
+    </g>
+    <g id="vres" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V30 L8,33.3 L-8,40 L8,46.7 L-8,53.3 L8,60 L-8,66.7 L0,70 V100"/>
+      <path d="M-14,66 L13,34"/>
+      <path d="M13,34 L4,37 M13,34 L11,43"/>
+    </g>
+    <g id="ind" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V25 a6.25,6.25 0 0 1 0,12.5 a6.25,6.25 0 0 1 0,12.5 a6.25,6.25 0 0 1 0,12.5 a6.25,6.25 0 0 1 0,12.5 V100"/>
+    </g>
+    <g id="cap" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V45 M-15,45 H15 M-15,55 H15 M0,55 V100"/>
+    </g>
+    <g id="bat" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V45 M-15,45 H15 M0,55 V100"/>
+      <path d="M-8,55 H8" stroke-width="4"/>
+    </g>
+    <g id="isrc" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V32 M0,68 V100"/>
+      <circle cx="0" cy="50" r="18"/>
+      <path d="M0,62 V38 M0,38 L-5,46 M0,38 L5,46"/>
+    </g>
+    <g id="vac" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V32 M0,68 V100"/>
+      <circle cx="0" cy="50" r="18"/>
+      <path d="M-10,50 q5,-10 10,0 t10,0"/>
+    </g>
+    <g id="gnd" fill="none" stroke="#000" stroke-width="2">
+      <path d="M0,0 V12 M-14,12 H14 M-9,18 H9 M-4,24 H4"/>
+    </g>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b03030"/>
+    </marker>
+    <marker id="arrb" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="880" fill="#fff"/>
+
+  <!-- ============ A. Blood: hydraulic transmission line ============ -->
+  <text x="20" y="28" font-size="17" font-weight="bold">A. Blood flow: hydraulic transmission line (one section per grid step Δx)</text>
+  <text x="20" y="50" font-size="13" fill="#444">pressure P ≈ voltage, flow Q ≈ current;  r = r₀/d⁴ viscous resistance,  l = l₀/d² blood inertia,  c = c₀·d² wall compliance</text>
+
+  <g fill="none" stroke="#000" stroke-width="2">
+    <!-- top rail -->
+    <path d="M70,100 H100 M125,100 H150"/>
+    <path d="M150,100 H170 M370,100 H390"/>
+    <path d="M390,100 H410 M610,100 H630"/>
+    <path d="M630,100 H660 M685,100 H720 M820,100 H900"/>
+    <!-- ground rail -->
+    <path d="M70,220 H900"/>
+    <!-- inlet source wires -->
+    <path d="M70,100 V110 M70,210 V220"/>
+    <!-- capacitor wires -->
+    <path d="M150,100 V110 M150,210 V220"/>
+    <path d="M390,100 V110 M390,210 V220"/>
+    <path d="M630,100 V110 M630,210 V220"/>
+    <!-- venous battery wires -->
+    <path d="M900,100 V110 M900,210 V220"/>
+  </g>
+  <text x="105" y="105" font-size="18">⋯</text>
+  <text x="665" y="105" font-size="18">⋯</text>
+
+  <use href="#vac" transform="translate(70,110)"/>
+  <text x="18" y="165">P<tspan dy="4" font-size="10">in</tspan><tspan dy="-4">(t)</tspan></text>
+
+  <!-- section i-1 -> i -->
+  <use href="#res" transform="translate(170,100) rotate(-90)"/>
+  <use href="#ind" transform="translate(270,100) rotate(-90)"/>
+  <text x="220" y="80" text-anchor="middle">r(d)·Δx</text>
+  <text x="320" y="80" text-anchor="middle">l(d)·Δx</text>
+  <!-- section i -> i+1 -->
+  <use href="#res" transform="translate(410,100) rotate(-90)"/>
+  <use href="#ind" transform="translate(510,100) rotate(-90)"/>
+  <text x="460" y="80" text-anchor="middle">r(d)·Δx</text>
+  <text x="560" y="80" text-anchor="middle">l(d)·Δx</text>
+
+  <!-- shunt capacitors -->
+  <use href="#cap" transform="translate(150,110)"/>
+  <use href="#cap" transform="translate(390,110)"/>
+  <use href="#cap" transform="translate(630,110)"/>
+  <text x="170" y="170">c(d)·Δx</text>
+  <text x="410" y="170">c(d)·Δx</text>
+  <text x="650" y="170">c(d)·Δx</text>
+
+  <!-- nodes -->
+  <g fill="#000">
+    <circle cx="150" cy="100" r="4"/>
+    <circle cx="390" cy="100" r="4"/>
+    <circle cx="630" cy="100" r="4"/>
+  </g>
+  <text x="150" y="80" text-anchor="middle">P<tspan dy="4" font-size="10">i−1</tspan></text>
+  <text x="390" y="80" text-anchor="middle">P<tspan dy="4" font-size="10">i</tspan></text>
+  <text x="630" y="80" text-anchor="middle">P<tspan dy="4" font-size="10">i+1</tspan></text>
+
+  <!-- flow arrows -->
+  <g stroke="#1f5fa8" stroke-width="2" fill="none" marker-end="url(#arrb)">
+    <path d="M240,128 H300"/>
+    <path d="M480,128 H540"/>
+  </g>
+  <text x="270" y="148" text-anchor="middle" fill="#1f5fa8">Q<tspan dy="4" font-size="10">i−½</tspan></text>
+  <text x="510" y="148" text-anchor="middle" fill="#1f5fa8">Q<tspan dy="4" font-size="10">i+½</tspan></text>
+
+  <!-- outlet -->
+  <use href="#res" transform="translate(720,100) rotate(-90)"/>
+  <text x="770" y="80" text-anchor="middle">R<tspan dy="4" font-size="10">out</tspan></text>
+  <text x="770" y="140" text-anchor="middle" font-size="12" fill="#444">downstream bed</text>
+  <use href="#bat" transform="translate(900,110)"/>
+  <text x="922" y="165">P<tspan dy="4" font-size="10">v</tspan><tspan dy="-4"> (venous)</tspan></text>
+  <use href="#gnd" transform="translate(480,220)"/>
+
+  <!-- ============ B. Couplings ============ -->
+  <text x="20" y="290" font-size="17" font-weight="bold">B. Couplings</text>
+  <text x="20" y="312" font-size="13" fill="#444">red: signal paths</text>
+
+  <g fill="#fbf3e6" stroke="#8a6d3b" stroke-width="1.5">
+    <rect x="360" y="300" width="360" height="50" rx="6"/>
+    <rect x="380" y="385" width="180" height="45" rx="6"/>
+    <rect x="780" y="300" width="160" height="50" rx="6"/>
+    <rect x="970" y="300" width="170" height="50" rx="6"/>
+  </g>
+  <text x="540" y="320" text-anchor="middle" font-weight="bold">Wall diameter</text>
+  <text x="540" y="340" text-anchor="middle">d = (1 − 0.35a)(1 + k<tspan dy="4" font-size="10">p</tspan><tspan dy="-4">(P − P</tspan><tspan dy="4" font-size="10">ref</tspan><tspan dy="-4">))</tspan></text>
+  <text x="470" y="404" text-anchor="middle" font-weight="bold">Ca²⁺ c → contraction a</text>
+  <text x="470" y="422" text-anchor="middle" font-size="12">a = Hill(c), τ<tspan dy="4" font-size="9">a</tspan><tspan dy="-4"> = 1 s</tspan></text>
+  <text x="860" y="320" text-anchor="middle" font-weight="bold">Stretch receptor</text>
+  <text x="860" y="340" text-anchor="middle">s, senses d</text>
+  <text x="1055" y="320" text-anchor="middle" font-weight="bold">Flow receptor</text>
+  <text x="1055" y="340" text-anchor="middle">f, senses shear Q/d³</text>
+
+  <g stroke="#b03030" stroke-width="2" fill="none" marker-end="url(#arr)">
+    <!-- pressure distends wall -->
+    <path d="M640,226 V298"/>
+    <!-- flow to flow receptor -->
+    <path d="M1055,226 V298"/>
+    <!-- a -> d -->
+    <path d="M470,385 V352"/>
+    <!-- d -> stretch receptor -->
+    <path d="M720,325 H778"/>
+    <!-- I_Ca -> Ca -->
+    <path d="M460,536 V432"/>
+    <!-- c -> g_KCa -->
+    <path d="M560,410 H660 V536"/>
+    <!-- s -> g_s -->
+    <path d="M860,352 V536"/>
+    <!-- f -> g_f -->
+    <path d="M1055,352 V536"/>
+  </g>
+  <!-- diameter sets r, l, c -->
+  <path d="M420,298 V228" stroke="#b03030" stroke-width="2" fill="none"
+        stroke-dasharray="6,4" marker-end="url(#arr)"/>
+  <text x="428" y="262" fill="#b03030" font-size="13">d sets r, l, c</text>
+  <text x="648" y="262" fill="#b03030" font-size="13">P distends</text>
+  <text x="1063" y="262" fill="#b03030" font-size="13">Q (and d)</text>
+  <text x="478" y="372" fill="#b03030" font-size="13">a</text>
+  <text x="468" y="470" fill="#b03030" font-size="13">Ca²⁺ entry</text>
+  <text x="668" y="470" fill="#b03030" font-size="13">c</text>
+  <text x="868" y="470" fill="#b03030" font-size="13">s</text>
+  <text x="1063" y="470" fill="#b03030" font-size="13">f</text>
+
+  <!-- ============ C. Membrane of one cell ============ -->
+  <text x="20" y="500" font-size="17" font-weight="bold">C. Smooth-muscle membrane of one cell i</text>
+
+  <g fill="none" stroke="#000" stroke-width="2">
+    <!-- inside and outside rails -->
+    <path d="M30,540 H100 M200,540 H1140"/>
+    <path d="M260,760 H1055"/>
+    <!-- Cm -->
+    <path d="M260,540 V590 M260,690 V760"/>
+    <!-- I_aut -->
+    <path d="M360,540 V600 M360,700 V760"/>
+    <!-- conductance branches: resistor 550-650, battery 660-760 -->
+    <path d="M460,540 V550 M460,650 V660"/>
+    <path d="M560,540 V550 M560,650 V660"/>
+    <path d="M660,540 V550 M660,650 V660"/>
+    <path d="M760,540 V550 M760,650 V660"/>
+    <path d="M860,540 V550 M860,650 V660"/>
+    <path d="M1055,540 V550 M1055,650 V660"/>
+  </g>
+  <text x="20" y="568" font-size="13">⋯ cell i−1</text>
+  <text x="1170" y="568" font-size="13">cell i+1 ⋯</text>
+  <use href="#res" transform="translate(100,540) rotate(-90)"/>
+  <use href="#res" transform="translate(1140,540) rotate(-90)"/>
+  <text x="150" y="522" text-anchor="middle">R<tspan dy="4" font-size="10">gj</tspan></text>
+  <text x="1190" y="522" text-anchor="middle">R<tspan dy="4" font-size="10">gj</tspan></text>
+  <text x="150" y="575" text-anchor="middle" font-size="12" fill="#444">gap junction</text>
+  <text x="150" y="590" text-anchor="middle" font-size="12" fill="#444">(sets D)</text>
+
+  <text x="272" y="560" font-size="13">inside, V</text>
+  <text x="215" y="782" font-size="13">outside</text>
+  <g fill="#000">
+    <circle cx="260" cy="540" r="4"/>
+    <circle cx="1055" cy="540" r="4"/>
+  </g>
+
+  <use href="#cap" transform="translate(260,590)"/>
+  <text x="280" y="645">C<tspan dy="4" font-size="10">m</tspan></text>
+
+  <use href="#isrc" transform="translate(360,600)"/>
+  <text x="383" y="645">I<tspan dy="4" font-size="10">aut</tspan></text>
+  <text x="383" y="665" font-size="11" fill="#444">autonomic</text>
+
+  <use href="#vres" transform="translate(460,550)"/>
+  <use href="#bat" transform="translate(460,660)"/>
+  <text x="478" y="600">g<tspan dy="4" font-size="10">Ca</tspan></text>
+  <text x="478" y="718">E<tspan dy="4" font-size="10">Ca</tspan></text>
+
+  <use href="#vres" transform="translate(560,550)"/>
+  <use href="#bat" transform="translate(560,660)"/>
+  <text x="578" y="600">g<tspan dy="4" font-size="10">K</tspan><tspan dy="-4">·w</tspan></text>
+  <text x="578" y="718">E<tspan dy="4" font-size="10">K</tspan></text>
+
+  <use href="#vres" transform="translate(660,550)"/>
+  <use href="#bat" transform="translate(660,660)"/>
+  <text x="678" y="600">g<tspan dy="4" font-size="10">KCa</tspan><tspan dy="-4">(c)</tspan></text>
+  <text x="678" y="718">E<tspan dy="4" font-size="10">K</tspan></text>
+
+  <use href="#res" transform="translate(760,550)"/>
+  <use href="#bat" transform="translate(760,660)"/>
+  <text x="778" y="600">g<tspan dy="4" font-size="10">L</tspan></text>
+  <text x="778" y="718">E<tspan dy="4" font-size="10">L</tspan></text>
+
+  <use href="#vres" transform="translate(860,550)"/>
+  <use href="#bat" transform="translate(860,660)"/>
+  <text x="878" y="600">g<tspan dy="4" font-size="10">s</tspan><tspan dy="-4">·s</tspan></text>
+  <text x="878" y="718">E<tspan dy="4" font-size="10">s</tspan><tspan dy="-4"> = 0</tspan></text>
+
+  <use href="#vres" transform="translate(1055,550)"/>
+  <use href="#bat" transform="translate(1055,660)"/>
+  <text x="1073" y="600">g<tspan dy="4" font-size="10">f</tspan><tspan dy="-4">·f</tspan></text>
+  <text x="1073" y="718">E<tspan dy="4" font-size="10">K</tspan></text>
+
+  <use href="#gnd" transform="translate(660,760)"/>
+
+  <text x="20" y="830" font-size="13" fill="#444">Arrowed resistors are variable conductances. g<tspan dy="3" font-size="10">Ca</tspan><tspan dy="-3">, g</tspan><tspan dy="3" font-size="10">K</tspan><tspan dy="-3">: Morris-Lecar channels; g</tspan><tspan dy="3" font-size="10">KCa</tspan><tspan dy="-3">: Ca²⁺-activated K⁺; g</tspan><tspan dy="3" font-size="10">L</tspan><tspan dy="-3">: leak;</tspan></text>
+  <text x="20" y="850" font-size="13" fill="#444">g<tspan dy="3" font-size="10">s</tspan><tspan dy="-3">: stretch-activated cation channel (depolarises); g</tspan><tspan dy="3" font-size="10">f</tspan><tspan dy="-3">: shear-activated K⁺ path, NO/EDH (hyperpolarises). Batteries: reversal potentials.</tspan></text>
+</svg>
