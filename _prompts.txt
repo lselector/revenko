@@ -1,0 +1,28 @@
+This modeling project went through 3 itterations
+(vessel_1, vessel_2, vessel_3)
+
+Please create 4th version (vessel_4) as following:
+
+Please read document electroangiology.md which describes
+the work of S.V. Revenko and his team. He is the one
+who asked me to create the model.
+
+Please make the vessel_4 version to incorporate
+the work of SVRevenko and make the model fit his
+research.
+
+Please format the output as 3 files:
+
+part_1_research.md - problem statement, literature review,
+  Revenko's work - methodology and results.
+  And why modeling is important
+
+part_2_modeling.md - description of the model, schematics,
+  results of running, graphs, conclusions. Please make
+  this part clear and easy to understand for a person
+  who is not narrow specialsit in this subject.
+
+part_3_python_code.md - python code.
+
+After creating the 3 md files, please also
+create 3 pdf files from them.

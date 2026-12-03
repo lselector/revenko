@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" font-family="Helvetica, Arial, sans-serif" font-size="15">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="640" fill="#fff"/>
+
+  <!-- column titles -->
+  <text x="110" y="30" font-weight="bold" text-anchor="middle">1. Virtual subject</text>
+  <text x="520" y="30" font-weight="bold" text-anchor="middle">2. Vessel segment (vessel_3 model)</text>
+  <text x="1010" y="30" font-weight="bold" text-anchor="middle">3. Virtual electroangiograph</text>
+
+  <!-- subject boxes -->
+  <rect x="10" y="60" width="200" height="110" rx="10" fill="#e6f0fc" stroke="#257de0" stroke-width="2"/>
+  <text x="110" y="88" text-anchor="middle" font-weight="bold">Sympathetic, S</text>
+  <text x="110" y="112" text-anchor="middle">Mayer rhythm 0.1 Hz</text>
+  <text x="110" y="136" text-anchor="middle">x innervation (0..1)</text>
+  <text x="110" y="158" text-anchor="middle" font-size="13" fill="#555">depolarising current</text>
+
+  <rect x="10" y="200" width="200" height="110" rx="10" fill="#e3f7f1" stroke="#00b894" stroke-width="2"/>
+  <text x="110" y="228" text-anchor="middle" font-weight="bold">Parasympathetic, Pa</text>
+  <text x="110" y="252" text-anchor="middle">breathing 0.35 Hz</text>
+  <text x="110" y="276" text-anchor="middle">(paced respiration)</text>
+  <text x="110" y="298" text-anchor="middle" font-size="13" fill="#555">dilating current</text>
+
+  <rect x="10" y="340" width="200" height="130" rx="10" fill="#fdf0e6" stroke="#f47230" stroke-width="2"/>
+  <text x="110" y="368" text-anchor="middle" font-weight="bold">Heart + systemic BP</text>
+  <text x="110" y="392" text-anchor="middle">pulse 1.2 Hz</text>
+  <text x="110" y="416" text-anchor="middle">+ Mayer wave (from S)</text>
+  <text x="110" y="440" text-anchor="middle">+ breathing wave (Pa)</text>
+  <text x="110" y="462" text-anchor="middle" font-size="13" fill="#555">inlet pressure P_in(t)</text>
+
+  <!-- vessel -->
+  <rect x="300" y="60" width="440" height="470" rx="12" fill="#fafafa" stroke="#333" stroke-width="2"/>
+  <rect x="320" y="80" width="400" height="120" rx="8" fill="#fff" stroke="#888"/>
+  <text x="520" y="105" text-anchor="middle" font-weight="bold">Smooth-muscle cable (membrane V)</text>
+  <text x="520" y="130" text-anchor="middle">Ca and K channels, gap junctions</text>
+  <text x="520" y="155" text-anchor="middle">V -> calcium c -> contraction a</text>
+  <text x="520" y="180" text-anchor="middle" font-size="13" fill="#555">sets the relaxed size of the lumen</text>
+
+  <rect x="320" y="230" width="400" height="110" rx="8" fill="#fff" stroke="#888"/>
+  <text x="520" y="255" text-anchor="middle" font-weight="bold">Wall: tube law</text>
+  <text x="520" y="280" text-anchor="middle">P = K (A / A_u - 1),  A_u = A0 (1 - 0.35 a)^2</text>
+  <text x="520" y="305" text-anchor="middle">pressure inflates, tone narrows</text>
+  <text x="520" y="328" text-anchor="middle" font-size="13" fill="#555">lumen area A(x, t)</text>
+
+  <rect x="320" y="370" width="400" height="140" rx="8" fill="#fff" stroke="#888"/>
+  <text x="520" y="395" text-anchor="middle" font-weight="bold">Blood: 1-D flow with inertia</text>
+  <text x="520" y="420" text-anchor="middle">pressure P, flow Q, wall shear</text>
+  <text x="520" y="450" text-anchor="middle">stretch receptor (diameter) -> depolarises</text>
+  <text x="520" y="475" text-anchor="middle">flow receptor (shear) -> hyperpolarises</text>
+  <text x="520" y="498" text-anchor="middle" font-size="13" fill="#555">feedback to the membrane</text>
+
+  <!-- instrument -->
+  <rect x="850" y="60" width="320" height="110" rx="10" fill="#fff6dd" stroke="#f2a600" stroke-width="2"/>
+  <text x="1010" y="88" text-anchor="middle" font-weight="bold">Biopotential U(t)</text>
+  <text x="1010" y="112" text-anchor="middle">mean membrane V,</text>
+  <text x="1010" y="136" text-anchor="middle">attenuated to the skin</text>
+  <text x="1010" y="158" text-anchor="middle" font-size="13" fill="#555">"voltaic" signal, uV</text>
+
+  <rect x="850" y="200" width="320" height="110" rx="10" fill="#fff6dd" stroke="#f2a600" stroke-width="2"/>
+  <text x="1010" y="228" text-anchor="middle" font-weight="bold">Bioimpedance Z(t)</text>
+  <text x="1010" y="252" text-anchor="middle">blood column  || tissue</text>
+  <text x="1010" y="276" text-anchor="middle">wider vessel -> lower Z</text>
+  <text x="1010" y="298" text-anchor="middle" font-size="13" fill="#555">"ohmic" signal, mOhm</text>
+
+  <rect x="850" y="340" width="320" height="190" rx="10" fill="#fdeaf2" stroke="#ee7fac" stroke-width="2"/>
+  <text x="1010" y="368" text-anchor="middle" font-weight="bold">Harmonic analysis (Hann, 120 s)</text>
+  <text x="1010" y="394" text-anchor="middle">Mayer 0.03-0.2 Hz: MR, MV</text>
+  <text x="1010" y="418" text-anchor="middle">Traube-Hering 0.3-0.4 Hz: THR, THV</text>
+  <text x="1010" y="442" text-anchor="middle">4 heart harmonics: TPM</text>
+  <text x="1010" y="466" text-anchor="middle">SPBR = MR/THR, SPBV = MV/THV</text>
+  <text x="1010" y="496" text-anchor="middle" font-weight="bold">7-petal radar chart</text>
+  <text x="1010" y="518" text-anchor="middle" font-size="13" fill="#555">vs healthy range</text>
+
+  <!-- arrows: subject -> vessel -->
+  <g stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M210,115 H318"/>
+    <path d="M210,255 H260 V150 H318"/>
+    <path d="M210,405 H318"/>
+    <!-- internal vessel -->
+    <path d="M520,200 V228"/>
+    <path d="M500,340 V368"/>
+    <path d="M540,368 V342"/>
+    <path d="M720,440 H760 V140 H722"/>
+    <!-- vessel -> instrument -->
+    <path d="M720,285 H848"/>
+    <path d="M722,115 H848"/>
+    <path d="M1180,115 H1190 V430 H1172"/>
+    <path d="M1010,310 V338"/>
+  </g>
+  <text x="250" y="400" font-size="12" fill="#555">P_in</text>
+  <text x="770" y="278" font-size="12" fill="#555">A(x,t)</text>
+  <text x="770" y="108" font-size="12" fill="#555">V(x,t)</text>
+
+  <!-- bottom caption -->
+  <text x="600" y="580" text-anchor="middle" font-size="14" fill="#333">Active pulsing: run again with the tone frozen at its mean. The difference in Z is the part made by the muscle.</text>
+  <text x="600" y="605" text-anchor="middle" font-size="14" fill="#333">Two instrument gains (tissue impedance, skin attenuation) are fitted to two healthy medians; everything else is predicted.</text>
+</svg>
