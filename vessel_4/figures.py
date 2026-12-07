@@ -7,7 +7,7 @@ Usage:
   figures.case1(t, x, r, Zq)        # called by run_cases.py
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 from pathlib import Path
 
@@ -16,8 +16,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from electroangiograph import KEYS, MAYER, TRAUBE, spectrum
-from electroangiograph import normalise
+from electroangiograph import KEYS, MAYER, RADAR4, TRAUBE
+from electroangiograph import normalise, spectrum
 from recording import FS
 
 OUT = Path(__file__).parent
@@ -115,7 +115,7 @@ def index_dots(ax, qs, qt, ds, dt):
     ax.set_yscale("log")
     ax.set_xticks(xs, [f"{k}\n{UNITS[k]}" for k in KEYS])
     finish(ax, "value", "Indices: model (median, IQR) vs "
-           "Makarov et al. 2025 (median)")
+           "Makarov et al. 2025b, pelvic (median)")
 
 
 # --------------------------------------------------------------
@@ -166,14 +166,14 @@ def case3(S_vals, Pa_vals, runs):
 
 # --------------------------------------------------------------
 def split_bars(ax, rows):
-    """Total, passive and active rms for MR, THR, TPM."""
+    """Total, frozen-tone and tone-dependent rms."""
     keys, w = ("MR", "THR", "TPM"), 0.13
     xs = np.arange(len(keys))
     j = 0
     for lab, tot, pas, act in rows:
         for part, vals, hatch in (("total", tot, None),
-                                  ("passive", pas, "//"),
-                                  ("active", act, "..")):
+                                  ("frozen tone", pas, "//"),
+                                  ("tone-dependent", act, "..")):
             col = C[0] if lab == "intact" else C[1]
             ax.bar(xs + (j - 2.5) * w, [vals[k] for k in keys],
                    w * .9, color=col, hatch=hatch,
@@ -181,12 +181,13 @@ def split_bars(ax, rows):
                    label=f"{lab}, {part}")
             j += 1
     ax.set_xticks(xs, keys)
-    finish(ax, "rms (mOhm)", "Passive and active parts of Z")
+    finish(ax, "rms (mOhm)",
+           "Frozen-tone and tone-dependent parts of Z")
 
 
 # --------------------------------------------------------------
 def case4(rows):
-    """Active vs passive pulsing; denervation."""
+    """Tone-dependent pulsation; denervation."""
     fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
     r, rp = rows[0][4], rows[0][5]
     for a_, span in ((ax[0], 60.0), (ax[1], 3.0)):
@@ -199,31 +200,33 @@ def case4(rows):
         finish(a_, "Z - mean (mOhm)",
                f"Intact vessel, first {span:g} s", "t (s)")
     split_bars(ax[2], [row[:4] for row in rows])
-    fig.suptitle("Case 4: active and passive pulsing, intact "
-                 "and denervated vessel")
+    fig.suptitle("Case 4: tone-dependent part of the pulsation, "
+                 "intact and acutely denervated vessel")
     save(fig, "case4_active_passive.png")
 
 
 # --------------------------------------------------------------
 def case5(pts, runs, qs):
-    """Radar charts of patients against the healthy IQR."""
-    ref = {k: qs[k][1] for k in KEYS}
-    ang = np.linspace(0, 2 * np.pi, len(KEYS), endpoint=False)
+    """4-axis radar of patients against the healthy IQR."""
+    keys = RADAR4
+    ref = {k: qs[k][1] for k in keys}
+    ang = np.linspace(0, 2 * np.pi, len(keys), endpoint=False)
     ring = np.r_[ang, ang[0]]
-    lo = normalise({k: qs[k][0] for k in KEYS}, ref)
-    hi = normalise({k: qs[k][2] for k in KEYS}, ref)
+    lo = normalise({k: qs[k][0] for k in keys}, ref, keys)
+    hi = normalise({k: qs[k][2] for k in keys}, ref, keys)
     fig = plt.figure(figsize=(9, 9.5))
     ax = fig.add_subplot(projection="polar")
     ax.fill_between(ring, np.r_[lo, lo[0]], np.r_[hi, hi[0]],
                     color=GREY, alpha=.3, label="healthy IQR")
     ax.plot(ring, np.ones_like(ring), color=GREY, lw=1)
     for i, ((lab, _, _), r) in enumerate(zip(pts, runs)):
-        v = normalise(r["ind"], ref)
+        v = normalise(r["ind"], ref, keys)
         ax.plot(ring, np.r_[v, v[0]], "o-", color=C[i],
                 lw=2, label=lab)
-    ax.set_xticks(ang, KEYS)
+    ax.set_xticks(ang, ["THR", "MR", "1/TPM", "MV"])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06),
               ncol=2, fontsize=9)
-    ax.set_title("Case 5: virtual patients, indices "
-                 "normalised to the healthy median", pad=24)
+    ax.set_title("Case 5: virtual patients on the 4-axis chart "
+                 "of Makarov et al. 2026\n(each index divided "
+                 "by the healthy supine median)", pad=24)
     save(fig, "case5_radar.png")

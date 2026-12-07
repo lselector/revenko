@@ -26,3 +26,34 @@ part_3_python_code.md - python code.
 
 After creating the 3 md files, please also
 create 3 pdf files from them.
+
+-----------------------------------
+
+I put original papers in directory "papers_orig". Please translate them into English - and put translations in subdirectory papers_eng
+
+Please do each translation in a separate context (use sub-agents)
+
+-----------------------------------
+
+Please create directory papers_orig_md .
+Please convert pdf files in "papers_orig" into md format and put these md files in papers_orig_md directory
+
+-----------------------------------
+
+Actually I only need english versions.
+
+Please create directory papers_eng_md
+and populate it with english versions only
+
+-----------------------------------
+
+Modeling in vessel_4 was done by using
+some papers which you could read, but 
+not all literature.
+
+Now we have all literature.
+Look in papers_eng_md 
+
+Please read all papers and make suggestion
+how the files under vessel_4 should be updated
+

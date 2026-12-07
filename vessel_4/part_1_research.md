@@ -2,7 +2,8 @@
 
 *Electroangiology of S. V. Revenko and colleagues, and why it needs a model*
 
-Version 4 of the vessel model, December 2026. Part 2 describes the
+Version 4 of the vessel model, December 2026 (revised 4 December
+after reading the full papers). Part 2 describes the
 model and its results, Part 3 holds the Python code.
 
 ## 1. The problem
@@ -119,46 +120,57 @@ of the spectrum in each band becomes an index:
 | First four heart harmonics | TPM | | arterial pulsatile activity |
 
 Two ratios, SPBR = MR/THR and SPBV = MV/THV, describe the
-sympathetic-parasympathetic balance. All seven indices are divided
-by the medians of healthy subjects and drawn as a 7-petal radar
-chart. A healthy person sits near the unit heptagon, whose area is
-2.74. The area of a patient's chart, called S in the papers, is a
-single summary number.
+sympathetic-parasympathetic balance. Each index is divided by the
+median of healthy subjects lying down, and the results are drawn
+as a radar chart. The 2025 Cardiobulletin paper uses all seven
+indices; a healthy person then sits near the unit heptagon, whose
+area is 2.74. The 2026 paper uses four axes: THR, MR, 1/TPM and MV
+(unit square area 2.0). The area of a patient's chart, called S in
+the papers, is a single summary number.
 
-The group also uses a concept they call **active and passive
-pulsing**. The passive part of arterial pulsation is the wall being
-stretched by each heartbeat. The active part is rhythmic
-contraction of the smooth muscle under nervous control. A related
-paper describes the link between the two as a vascular extension of
-the Frank-Starling law of the heart (Tarakanov et al. 2021).
+The rat studies add a second idea: **active and passive pulsing**
+of an artery (section 3.4).
 
 ### 3.2 Methods
 
-The most detailed published protocol is in the 2025 paper in the
-Russian Cardiology Bulletin (Makarov et al. 2025b):
+The human protocol, from Makarov et al. 2025a, 2025b and 2026:
 
-- Ag/AgCl electrodes on the coccyx and perineum, a neutral electrode
-  on the right leg, ECG from chest leads V1 and V2.
-- Impedance measured at 100 kHz and 1.25 mA. Notch filters at 50,
-  100 and 150 Hz.
-- Sampling at 533.33 Hz, segments of 16384 samples (31.1 s), Hann
-  window, 50% overlap. Fragments of 1 to 3 minutes analysed,
-  avoiding bursts of up to 1 mV.
-- Breathing paced by a metronome at 0.35 Hz for 2 to 3 minutes, so
-  the Mayer and Traube-Hering peaks do not overlap.
-- Recordings supine at rest and during 5 minutes of active
-  standing (orthostatic test).
-- Impedance resolution 250 µOhm within ±4 Ohm.
+- Ag/AgCl skin electrodes. Pelvic region: perineum to coccyx.
+  Kidney (dorsal lumbar, perirenal) regions: an electrode at and
+  below the 12th rib, 10-12 cm from the spine, paired with the
+  coccyx. A neutral electrode on the right leg or on the chest. ECG
+  from chest leads.
+- Impedance measured at 100 kHz: 1.25 mA in 2025, 1.57 mA rms in
+  2026. Notch filters at 50, 100 and 150 Hz; in 2026 also a
+  second-order Bessel high-pass at 0.03 Hz.
+- Spectra: Hann window, 50% overlap, averaged. Segments of 16384
+  samples at 533.33 Hz in 2025; 40.96 s at 400 Hz in 2026.
+  Fragments of 1 to 3 minutes analysed, avoiding bursts of up to
+  1 mV.
+- Breathing paced by a metronome at 0.35 Hz, so the Mayer and
+  Traube-Hering peaks do not overlap.
+- Recordings lying at rest and during 5 minutes of active standing
+  (orthostatic test).
+- A peak's "effective value" is 0.71·√ΣAᵢ² over the sinusoid
+  amplitudes Aᵢ in the peak, which is the rms of the signal in that
+  band.
+- Impedance resolution 250 µOhm within ±4 Ohm. Skin-contact noise
+  is 7 and 4 mOhm in the Mayer and Traube-Hering bands, and 1.3 and
+  1.0 µV (Makarov et al. 2025a).
 
-Related studies use the same scheme over the dorsal perirenal
-lumbar region (Makarov et al. 2026), over the pelvic and lumbar
-regions of healthy men (Makarov et al. 2025a), and over the femoral
-arteries of rats (Tikhomirova et al. 2022).
+The rat protocol (Revenko et al. 2018, 2019; Tarakanov et al. 2021;
+Tikhomirova et al. 2022; Revenko et al. 2023): an anaesthetised
+rat, a femoral or carotid artery segment 12-14 mm long freed from
+the tissue and laid on two Ag/AgCl wire electrodes 3-5 mm apart,
+covered with oil. The same electrodes carry a 100 kHz measuring
+current and record the arterial potential. Blood pressure is taken
+by cannula from the opposite femoral artery and shifted by its
+10 ms delay. Sampling 533 Hz.
 
 ### 3.3 Results in humans
 
-In 19 healthy men (Makarov et al. 2025b) the indices were, as
-median (Q1; Q3):
+**Pelvic region, 19 healthy men** (Makarov et al. 2025b), median
+(Q1; Q3):
 
 | Index | Supine | Standing | Change |
 |---|---|---|---|
@@ -179,29 +191,128 @@ hypertensive patients had a radar area of 6.9 supine and 20.1
 standing, against 2.7 and 9.3 in the healthy men. In 8 of the 39,
 voltage bursts coincided with episodes of arrhythmia.
 
-In the dorsal perirenal lumbar region, the 2026 paper compares
-healthy volunteers with hypertensive patients (Makarov et al.
-2026). Its working hypothesis is that a radar chart outside the
-healthy range in uncontrolled or refractory hypertension flags a
-patient whose drugs need changing, or who may be a candidate for
-renal denervation.
+**Pelvic and lumbar regions, 26 healthy men** (Makarov et al.
+2025a). Left and right lumbar regions did not differ and are
+pooled. OSC is the standing/supine ratio, taken per subject.
+
+| Index | Pelvic | Lumbar |
+|---|---|---|
+| MR, mOhm | 24 (18; 32) | 19 (12; 27) |
+| OSC of MR | 4.7 (3.0; 6.6) | 2.8 (1.9; 5.2) |
+| THR, mOhm | 20 (9; 39) | 34 (18; 49) |
+| OSC of THR | 2.8 (1.6; 5.0) | 2.8 (1.5; 4.4) |
+| MV, µV | 14 (10; 21) | 24 (17; 34) |
+| OSC of MV | 1.8 (1.0; 2.6) | 1.2 (0.8; 2.0) |
+| THV, µV | 6 (4; 9) | 8 (4; 18) |
+| OSC of THV | 1.3 (1.0; 2.0), n.s. | 1.2 (0.6; 2.0) |
+
+The spread between subjects is large: (Q3 − Q1)/median is 0.6 to
+1.2 for the Mayer indices. The authors take MR as the cleanest
+sympathetic marker in every region. They describe THR as
+parasympathetic activity plus an "irremovable" respiratory
+artifact. In the kidney regions 40% (left) to 100% (right) of the
+voltage signal is cardiac pickup, so MV and THV there are
+contaminated. One man with a right kidney stone had MR 106 and THR
+58 mOhm on the right, against 23 and 10 on the left.
+
+**Perirenal regions, healthy men and hypertension** (Makarov et
+al. 2026): 28 healthy men (56 regions), 19 with controlled
+hypertension (38 regions), and 10 with uncontrolled or refractory
+hypertension shown as individual cases. TPM is given as its
+reciprocal, 1/TPM, in kS; the TPM values below are converted.
+
+| Index | Healthy supine | Healthy standing | Controlled HT supine | Controlled HT standing |
+|---|---|---|---|---|
+| THR, mOhm | 24 (13; 45) | 83 (50; 125) | 22 (12; 58) | 100 (45; 149) |
+| MR, mOhm | 18 (11; 28) | 60 (36; 93) | 12 (8; 17) | 46 (26; 54) |
+| TPM, mOhm | 14.7 (11.4; 20.8) | 9.1 (7.1; 12.5) | 14.5 | 7.7 |
+| MV, µV | 16 (9; 24) | 22 (12; 34) | 9 (6; 41) | 16 (9; 50) |
+| 4-axis area S | 2.3 (1.4; 4.2) | 12.3 (7.2; 19.9) | 1.4 (0.8; 4.4) | 14 (6; 21) |
+
+All standing values rose (or 1/TPM rose) significantly. THV did not
+change (7.1 to 7.8 µV). MR was lower in controlled hypertension
+than in healthy men (p < 0.01), which the authors attribute to
+calcium-channel blockers. Their working hypothesis: an area above
+Q3 means sympathetic activity is not suppressed enough, so drugs
+should be changed or renal denervation considered; an area below
+Q1 means over-suppression. One uncontrolled patient (160/100 mmHg)
+had S = 9.4 lying and 128.8 standing. The authors call the reading
+of the bands as sympathetic and parasympathetic "a test
+hypothesis".
 
 ### 3.4 Results in rats
 
-Tikhomirova et al. (2022) measured the impedance of an isolated
-femoral artery segment in situ in 85 anaesthetised rats, months
-after a modelled myocardial infarction, after thoracic trauma (the
-sham operation), and after denervation of one hind limb. They
-recorded the mean impedance Z and the swings of passive (ΔZp) and
-active (ΔZa) pulsatile oscillations. From the abstract:
+**Active and passive pulsing.** Revenko et al. (2018) recorded the
+impedance and the electrical potential of a femoral artery segment
+together with blood pressure. They found two modes:
 
-- After infarction, all rheographic parameters tended to fall.
-- After thoracic trauma, ΔZp rose 4.3 times at months 2 to 4.
-- After denervation, mean Z of both femoral arteries was
-  significantly higher than in controls. ΔZp rose very strongly
-  (the abstract gives 100-fold and 50-fold figures and calls the
-  rise "paradoxically great"), and ΔZa was about 3 times higher in
-  both legs.
+- **Passive:** the impedance falls as pressure rises. The artery
+  dilates in systole, like an elastic tube.
+- **Active:** the impedance rises with pressure. The artery
+  constricts in systole, starting at the pressure upstroke, about
+  100 ms after the pulse arrives. A fast arterial potential comes
+  with it: a peak of 100-200 µV lasting about 50 ms at mid-upstroke,
+  then a second peak of 20-50 µV.
+- TTX (a sodium-channel blocker) abolishes the potential, and
+  procaine or lidocaine cut it to 4-20%. Each turns the artery from
+  active to passive (a 180° phase flip). The authors propose that
+  stretch-coupled sodium channels depolarise the muscle and trigger
+  calcium entry.
+
+Revenko et al. (2019) found that the measuring current sets the
+mode. At 0.2 mA every segment pulsed passively. At 2 mA, 88% turned
+active, with an impedance swing 11 (7-15) times larger. At
+intermediate currents (0.3-0.5 mA) the segment pulsed in an
+intermediate mode: a short, weak constriction late in the upstroke.
+Switching took about a minute. The authors explain it by membrane
+hyperpolarisation through rectifying potassium channels, which
+frees sodium and calcium channels from inactivation; the passive
+state would then be a depolarised, injured one.
+
+Tarakanov et al. (2021) defined rheographic elasticity RE (the
+passive impedance swing per mmHg of pulse pressure) and reactivity
+RR (the same in active mode) in 30 rats: RE 6 (3; 11) and RR 70
+(40; 110) mOhm/mmHg, with RR = 31 + 7.6·RE (r = 0.76). The more
+distensible the artery, the stronger its active response: a
+vascular extension of the Frank-Starling law of the heart. Neither
+index depended on mean pressure or age.
+
+**Blood loss.** Revenko et al. (2023) bled 14 rats until blood
+pressure fell from 104 to about 12-19 mmHg, at a measuring current
+set just below the intermediate level. Mechanosensitivity (impedance
+swing per mmHg) rose 3.2 times, mean impedance rose
+(constriction), and at 13 (8; 15) mmHg the arteries switched from
+passive through intermediate to active pulsing. Below 5 mmHg, after
+the heart stopped pumping, the arteries kept up their own
+vasomotion, at first nearly in step with the ECG and then on their
+own rhythm. The authors see the major arteries as a "peripheral
+heart" whose boundaries move with blood pressure.
+
+**Infarction, trauma and denervation.** Tikhomirova et al. (2022)
+studied 85 rats. Values are median (Q1-Q3); blood pressure was the
+same in all groups, 126 (114-138) mmHg.
+
+| Group | n | Z, Ohm | ΔZp, mOhm | ΔZa, mOhm |
+|---|---|---|---|---|
+| Control | 39 | 1580 (1420-1910) | 250 (110-900) | 2580 (1490-5390) |
+| Thoracic trauma (sham infarction), months 2-4 | 13 | 1890 (1500-1910) | 1080 (180-1540) | 3900 (2190-7360) |
+| Myocardial infarction, days 80-90 | 8 | 1380 (1340-1470) | 160 (100-290) | 1900 (1120-3020) |
+| Denervation, 4-6 weeks, intact leg | 16 | 2430 (2100-2480) | 25,280 (14,660-44,800) | 6680 (4040-10,310) |
+| Denervation, 4-6 weeks, cut leg | 25 | 2140 (1900-2500) | 12,800 (3480-27,780) | 7190 (4500-10,880) |
+
+ΔZp and ΔZa are the peak-to-peak impedance swings per beat in
+passive mode (0.2 mA) and active mode (2 mA). After cutting the
+right sciatic nerve, Z rose in both legs, the passive swing rose
+about 100 times in the intact leg and 50 times in the cut one, and
+the active swing rose about 2.8 times in both. The authors read the
+rise in Z as chronic constriction and name the body-wide response
+the Kedrov reaction.
+
+Revenko et al. (2025) cut the hind-limb nerves in rats with
+monocrotaline-induced pulmonary hypertension. The cut normalised
+right-ventricular pressure (22 to 16 mmHg) and the rats that died
+lived 25% longer (5 vs 4 weeks). No impedance was recorded, so this
+paper is background only.
 
 ### 3.5 What the measurements cannot say on their own
 
@@ -229,8 +340,10 @@ happen at once inside the region:
 
 The rat results show the same problem from another side. A 50- to
 100-fold rise in passive pulsation after denervation is far beyond
-what a simple loss of tone would do. Something else changed, and
-the recordings cannot say what.
+what a simple loss of tone would do. And the mode of pulsation
+itself depends on the measuring current and on blood pressure.
+Something more than tone is changing, and the recordings cannot
+say what.
 
 ## 4. Why model it
 
@@ -266,63 +379,91 @@ above.
 
 ## 5. Sources
 
-Revenko and co-workers:
+Revenko and co-workers, human studies:
 
 1. Makarov AD, Prosvirnin AV, Danilov NM, Popov EG, Popov EE,
    Gavrilov IY, Limonov EV, Revenko SV. Harmonic analysis of
    electrical activity of the autonomic nervous system in dorsal
    perirenal lumbar regions in healthy volunteers and patients with
-   arterial hypertension. Bull Exp Biol Med 2026;181:235-244.
-   https://link.springer.com/article/10.1007/s10517-026-06756-0
-2. Makarov AD, Gavrilov IY, Limonov EV, Popov EE, Danilov NM,
+   arterial hypertension. Bull Exp Biol Med 2026;181(2):235.
+   (Makarov et al. 2026.) DOI 10.1007/s10517-026-06756-0
+2. Makarov AD, Gavrilov IYu, Limonov EV, Popov EE, Danilov NM,
    Revenko SV. Harmonic analysis of electrical activity in pelvic
    and lumbar regions of healthy men. Bull Exp Biol Med
    2025;179(1):86-93. (Makarov et al. 2025a.)
-   https://link.springer.com/article/10.1007/s10517-025-06435-6
+   DOI 10.1007/s10517-025-06435-6
 3. Makarov AD, Prosvirnin AV, Gavrilov IYu, et al. Harmonic
    analysis of pelvic electrophysiological signals in
    cardiovascular diseases for non-invasive assessment of the
    autonomic nervous system (in Russian). Russian Cardiology
    Bulletin 2025;20(4-2):117-125. (Makarov et al. 2025b.)
    https://doi.org/10.17116/Cardiobulletin202520042117
-4. Tikhomirova LN, ..., Makarov AD, Revenko SV. Chronic effects of
-   modeled myocardial infarction, thoracic trauma, and denervation
-   of hind limb on rheographic parameters of rat femoral arteries
-   in situ. Bull Exp Biol Med 2022;173(3):306-311.
-   https://pmc.ncbi.nlm.nih.gov/articles/PMC9288922/
-5. Revenko SV. Rheography: harmonic perspectives (in Russian).
-   Neuromuscular Diseases 2012;2(4):8-18.
-   https://nmb.abvpress.ru/jour/article/view/94/0
-6. Mudraya IS, Revenko SV, Nesterov AV, et al. Bioimpedance
-   harmonic analysis as a tool to simultaneously assess circulation
-   and nervous control. Physiol Meas 2011;32:959-976.
-7. Tarakanov et al. Relationship between passive and active
-   pulsations of rat artery as vascular extension of Frank-Starling
-   law. 2021. (Cited by item 4; not read.)
+
+Revenko and co-workers, rat studies:
+
+4. Revenko SV, Tikhomirova LN, Nesterov AV, Tarakanov IA. Bimodal
+   electrical properties of rat major artery segment in situ. Bull
+   Exp Biol Med 2018;164(6):701. DOI 10.1007/s10517-018-4062-5
+5. Revenko SV, Tikhomirova LN, Gavrilov IYu, Tarakanov IA. Effect
+   of alternating electric current on pulsation mode of rat major
+   arteries in situ. Bull Exp Biol Med 2019;167(3):305.
+   DOI 10.1007/s10517-019-04515-y
+6. Tarakanov IA, Tikhomirova LN, Gavrilov IYu, Revenko SV.
+   Relationship between passive and active pulsations of rat artery
+   as vascular extension of Frank-Starling law. Bull Exp Biol Med
+   2021;170(6):719. DOI 10.1007/s10517-021-05140-4
+7. Tikhomirova LN, Karpova MN, Klishina NYu, Kuznetsova LV,
+   Kukushkin ML, Makarov AD, Revenko SV, Tarakanov IA. Chronic
+   effects of modeled myocardial infarction, thoracic trauma, and
+   denervation of hind limb on rheographic parameters of rat
+   femoral arteries in situ. Bull Exp Biol Med 2022;173(3):306.
+   DOI 10.1007/s10517-022-05539-7
+8. Revenko SV, Tikhomirova LN, Gavrilov IYu, Egorov YuV, Popov EG,
+   Tarakanov IA. Pulsatile features of major arteries in rats
+   during hypotension caused by acute blood loss. Bull Exp Biol Med
+   2023;176(2):126. DOI 10.1007/s10517-024-05981-9
+9. Revenko SV, Tarakanov IA, Tikhomirova LN, Kuropatkina TA,
+   Gavrilov IYu, Karpova MN, Kuznetsova LV, Klishina NYu. Effect of
+   hindlimb denervation on survival rate and circulation and
+   respiration systems in monocrotaline rat model of pulmonary
+   arterial hypertension. Bull Exp Biol Med 2025;179(5):644.
+   DOI 10.1007/s10517-026-06541-z
+
+Revenko and co-workers, other:
+
+10. Revenko SV. Rheography: harmonic perspectives (in Russian).
+    Neuromuscular Diseases 2012;2(4):8-18.
+    https://nmb.abvpress.ru/jour/article/view/94/0
+11. Mudraya IS, Revenko SV, Nesterov AV, et al. Bioimpedance
+    harmonic analysis as a tool to simultaneously assess
+    circulation and nervous control. Physiol Meas
+    2011;32:959-976.
+12. Belousov YuM, Elkin NN, Man'ko VI, Popov EG, Revenko SV.
+    Tomographic representation of electrocardiogram signals. J Russ
+    Laser Res 2018;39(3). (ECG analysis; not used in the model.)
 
 Background:
 
-8. Julien C. The enigma of Mayer waves: facts and models.
-   Cardiovasc Res 2006;70(1):12-21.
-   https://doi.org/10.1016/j.cardiores.2005.11.008
-9. Barnett WH, et al. Traube-Hering waves are formed by
-   interaction of respiratory sinus arrhythmia and pulse pressure
-   modulation in healthy men. J Appl Physiol 2020;129(5):1193-1202.
-   https://doi.org/10.1152/japplphysiol.00452.2020
-10. Nikitin SS, et al. Pelvic electric potential as a marker of
+13. Julien C. The enigma of Mayer waves: facts and models.
+    Cardiovasc Res 2006;70(1):12-21.
+    https://doi.org/10.1016/j.cardiores.2005.11.008
+14. Barnett WH, et al. Traube-Hering waves are formed by
+    interaction of respiratory sinus arrhythmia and pulse pressure
+    modulation in healthy men. J Appl Physiol 2020;129(5):1193-1202.
+    https://doi.org/10.1152/japplphysiol.00452.2020
+15. Nikitin SS, et al. Pelvic electric potential as a marker of
     autonomic dysfunctions and risk factor of neurogenic
     arrhythmias in humans. Bull Exp Biol Med 2019;166(3):404-408.
     https://doi.org/10.1007/s10517-019-04360-z
-11. Dudenbostel T, et al. Refractory hypertension: evidence of
+16. Dudenbostel T, et al. Refractory hypertension: evidence of
     heightened sympathetic activity. Hypertension
     2015;66(1):126-133.
     https://doi.org/10.1161/HYPERTENSIONAHA.115.05449
-12. Agaeva RA, Danilov NM, et al. New opportunities of renal
+17. Agaeva RA, Danilov NM, et al. New opportunities of renal
     denervation. Therapeutic Archive 2020;92(6):84-88.
     https://doi.org/10.26442/00403660.2020.06.000588
 
-How far each source was read: item 3 in full (methods and results
-from the publisher page); items 4 and 5 from the abstract; items 1
-and 2 from the bibliographic record only, since the full texts are
-behind a login. Statements about items 1, 2, 6 and 7 go no further
-than their titles and the summary in `electroangiology.md`.
+How far each source was read: items 1-9 and 12 in full (English
+texts in `papers_eng/`, Markdown copies in `papers_eng_md/`);
+item 10 from the abstract; items 11 and 13-17 from their titles
+and the summary in `electroangiology.md`.

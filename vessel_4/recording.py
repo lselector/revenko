@@ -5,15 +5,17 @@ biopotential as the instrument would, and compute the
 harmonic indices.
 
 A session is a 60 s warm-up (not recorded) followed by a
-120 s recording sampled at 20 Hz. The 120 s window holds a
-whole number of Mayer (0.1 Hz), breathing (0.35 Hz) and
-heart (1.2 Hz) cycles.
+245.76 s recording sampled at 25 Hz: eleven 40.96 s
+spectral segments with 50% overlap, as in Makarov et al.
+2026.
 
-Passive pulsing: session(..., a_fix=a) repeats the
-recording with the muscle tone frozen at the given
-activation per node (tau_a = inf). The wall then moves only
-because pressure stretches it. Active pulsing is the
-difference between the normal and the frozen recording.
+Frozen tone: session(..., a_fix=a) repeats the recording
+with the muscle tone frozen at the given activation per
+node (tau_a = inf). The wall then moves only because
+pressure stretches it. The difference between the normal
+and the frozen recording is the tone-dependent part of Z.
+This is not the "active pulsing mode" of the rat papers,
+which is a phase pattern (Z rising with BP in each beat).
 
 Usage:
   from recording import session, run_many
@@ -23,7 +25,7 @@ Usage:
   rs = run_many([SUBJECT, dict(SUBJECT, S=2.0)])
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 from concurrent.futures import ProcessPoolExecutor
 
@@ -35,9 +37,9 @@ from electroangiograph import bioimpedance, biopotential
 from electroangiograph import indices
 
 L = 10.0                 # segment length, mm
-DT, EVERY = 0.01, 5      # time step (s), record every 5th
+DT, EVERY = 0.01, 4      # time step (s), record every 4th
 FS = 1 / (DT * EVERY)    # sampling rate, Hz
-WARM, T_REC = 60.0, 120.0
+WARM, T_REC = 60.0, 245.76
 MID = 50                 # middle node of the 10 mm segment
 
 
@@ -65,7 +67,8 @@ def session(subj, p=PRM, a_fix=None):
                 a_mean=rec["a"].mean(axis=0),
                 rate=60.0 * spikes.size / T_REC,
                 mass_err=rec["mass_err"],
-                ind=indices(Z, U, FS, subj["hr"]))
+                ind=indices(Z, U, FS, subj["hr"],
+                            P=p_in(rec["t"])))
 
 
 # --------------------------------------------------------------

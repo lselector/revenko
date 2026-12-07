@@ -1,6 +1,6 @@
 # Vessel 4, Part 3: Python code
 
-Version 4 of the vessel model, December 2026. Part 1 covers the research, Part 2 the model and its results.
+Version 4 of the vessel model, December 2026 (revised 4 December). Part 1 covers the research, Part 2 the model and its results.
 
 ## How to run
 
@@ -11,7 +11,7 @@ cd vessel_4
 python run_cases.py > run.log
 ```
 
-The run takes about 75 seconds on 8 cores and writes `run.log` and the five figures `case1_instrument.png` to `case5_radar.png`.
+The run takes about 2.5 minutes on 8 cores and writes `run.log` and the five figures `case1_instrument.png` to `case5_radar.png`.
 
 ## How the files depend on each other
 
@@ -161,38 +161,55 @@ Signals:
                 smooth muscle, attenuated by KAPPA on its way
                 to the skin.
 
-Harmonic analysis, as in Makarov et al. 2025 (Hann window,
-effective (rms) values of spectral peaks):
+Harmonic analysis, as in Makarov et al. 2026: 0.03 Hz
+high-pass (2nd-order Bessel), Hann segments of 40.96 s with
+50% overlap, averaged spectra. The papers' "effective value"
+0.71*sqrt(sum Ai^2) of a peak equals the band rms used here.
   MR, MV    rms of Z, U in the Mayer band 0.03-0.2 Hz
   THR, THV  rms of Z, U in the Traube-Hering band 0.3-0.4 Hz
-  TPM       total pulse magnitude, rms of the first four
-            heart harmonics of Z
+  TPM       total pulse magnitude (TPrms), rms of the first
+            four heart harmonics of Z; TPM_inv = 1/TPM in kS
   SPBR = MR/THR, SPBV = MV/THV (sympathetic-parasympathetic
-  balance), and S_area, the area of the 7-petal radar chart.
+  balance)
+  PH        phase of the first heart harmonic of Z relative
+            to blood pressure, deg: near 180 = passive pulsing
+            (Z falls as BP rises), near 0 = active pulsing
+Radar charts: RADAR7 (Makarov et al. 2025b, pelvic) and
+RADAR4 (Makarov et al. 2026, perirenal), each index divided
+by the healthy supine median; S = polygon area.
 
 Usage:
   from electroangiograph import bioimpedance, biopotential
-  from electroangiograph import indices
+  from electroangiograph import indices, with_noise
   Z = bioimpedance(rec["d"], L)       # ohm, per frame
   U = biopotential(rec["V"])          # uV, per frame
-  ind = indices(Z, U, fs=20.0, hr=1.2)
-  ind["MR"], ind["SPBR"]              # mOhm, ratio
+  ind = indices(Z, U, fs=25.0, hr=1.2, P=P_in)
+  ind["MR"], ind["PH"]                # mOhm, deg
+  with_noise(ind)["THR"]              # plus skin-contact noise
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 import numpy as np
+from scipy import signal
 
 RHO_E = 1.5          # blood resistivity, ohm*m
 # The two instrument gains below are the only constants fitted
-# to data: healthy supine medians TPM = 22 mOhm, MV = 18 uV
-# (Makarov et al. 2025). All other indices are predictions.
+# to data: healthy supine pelvic medians TPM = 22 mOhm,
+# MV = 18 uV (Makarov et al. 2025b). The other indices, and
+# all standing/supine ratios, are predictions.
 Z_TISSUE = 40.0      # tissue between electrodes, ohm
 KAPPA = 3.4          # uV at the skin per mV of membrane V
 MAYER = (0.03, 0.2)  # Hz
 TRAUBE = (0.3, 0.4)  # Hz
 HARM_HW = 0.15       # half-width of each heart harmonic, Hz
+SEG_S = 40.96        # spectral segment, s
+HIGHPASS = 0.03      # Hz
+# Skin-contact noise, band rms (Makarov et al. 2025a)
+NOISE = dict(MR=7.0, THR=4.0, MV=1.3, THV=1.0)
 KEYS = ("MR", "THR", "TPM", "MV", "THV", "SPBR", "SPBV")
+RADAR7 = KEYS
+RADAR4 = ("THR", "MR", "TPM_inv", "MV")
 
 
 # --------------------------------------------------------------
@@ -211,16 +228,26 @@ def biopotential(V_mv):
 
 
 # --------------------------------------------------------------
-def spectrum(x, fs):
-    """One-sided power per bin (Hann window), freqs in Hz.
+def highpass(fs):
+    """2nd-order Bessel high-pass, -3 dB at HIGHPASS Hz."""
+    return signal.bessel(2, HIGHPASS, "highpass", fs=fs,
+                         norm="mag", output="sos")
 
-    Summing power over the bins of a band gives the squared
-    rms of the signal in that band.
+
+# --------------------------------------------------------------
+def spectrum(x, fs):
+    """Averaged one-sided power per bin, freqs in Hz.
+
+    Causal high-pass as in the instrument, then Welch with
+    Hann segments of SEG_S and 50% overlap. Summing power
+    over the bins of a band gives the squared rms of the
+    filtered signal in that band.
     """
-    w = np.hanning(x.size)
-    X = np.fft.rfft((x - x.mean()) * w)
-    power = 2 * np.abs(X)**2 / (x.size * np.sum(w**2))
-    return np.fft.rfftfreq(x.size, 1 / fs), power
+    y = signal.sosfilt(highpass(fs), x - x.mean())
+    n = int(round(SEG_S * fs))
+    f, psd = signal.welch(y, fs, window="hann", nperseg=n,
+                          noverlap=n // 2, scaling="density")
+    return f, psd * (f[1] - f[0])
 
 
 # --------------------------------------------------------------
@@ -240,7 +267,25 @@ def pulse_rms(f, power, hr, n=4):
 
 
 # --------------------------------------------------------------
-def indices(Z, U, fs, hr):
+def pulse_phase(Z, P, fs, hr):
+    """Phase (deg) of Z's heart harmonic relative to P's."""
+    w = np.exp(-2j * np.pi * hr * np.arange(Z.size) / fs)
+    zc = np.sum((Z - Z.mean()) * w)
+    pc = np.sum((P - P.mean()) * w)
+    return np.degrees(np.angle(zc / pc))
+
+
+# --------------------------------------------------------------
+def ratios(out):
+    """Add the balance ratios and 1/TPM to an index dict."""
+    out["SPBR"] = out["MR"] / out["THR"]
+    out["SPBV"] = out["MV"] / out["THV"]
+    out["TPM_inv"] = 1.0 / out["TPM"]
+    return out
+
+
+# --------------------------------------------------------------
+def indices(Z, U, fs, hr, P=None):
     """Electroangiology indices; Z-based ones in mOhm."""
     fz, pz = spectrum(Z * 1e3, fs)
     fu, pu = spectrum(U, fs)
@@ -249,15 +294,24 @@ def indices(Z, U, fs, hr):
                TPM=pulse_rms(fz, pz, hr),
                MV=band_rms(fu, pu, *MAYER),
                THV=band_rms(fu, pu, *TRAUBE))
-    out["SPBR"] = out["MR"] / out["THR"]
-    out["SPBV"] = out["MV"] / out["THV"]
-    return out
+    if P is not None:
+        out["PH"] = pulse_phase(Z, P, fs, hr)
+    return ratios(out)
 
 
 # --------------------------------------------------------------
-def normalise(ind, ref):
+def with_noise(ind):
+    """Indices as measured with skin-contact noise added."""
+    out = dict(ind)
+    for k, v in NOISE.items():
+        out[k] = np.hypot(ind[k], v)
+    return ratios(out)
+
+
+# --------------------------------------------------------------
+def normalise(ind, ref, keys=RADAR7):
     """Indices divided by reference (healthy median) ones."""
-    return np.array([ind[k] / ref[k] for k in KEYS])
+    return np.array([ind[k] / ref[k] for k in keys])
 
 
 # --------------------------------------------------------------
@@ -279,15 +333,17 @@ biopotential as the instrument would, and compute the
 harmonic indices.
 
 A session is a 60 s warm-up (not recorded) followed by a
-120 s recording sampled at 20 Hz. The 120 s window holds a
-whole number of Mayer (0.1 Hz), breathing (0.35 Hz) and
-heart (1.2 Hz) cycles.
+245.76 s recording sampled at 25 Hz: eleven 40.96 s
+spectral segments with 50% overlap, as in Makarov et al.
+2026.
 
-Passive pulsing: session(..., a_fix=a) repeats the
-recording with the muscle tone frozen at the given
-activation per node (tau_a = inf). The wall then moves only
-because pressure stretches it. Active pulsing is the
-difference between the normal and the frozen recording.
+Frozen tone: session(..., a_fix=a) repeats the recording
+with the muscle tone frozen at the given activation per
+node (tau_a = inf). The wall then moves only because
+pressure stretches it. The difference between the normal
+and the frozen recording is the tone-dependent part of Z.
+This is not the "active pulsing mode" of the rat papers,
+which is a phase pattern (Z rising with BP in each beat).
 
 Usage:
   from recording import session, run_many
@@ -297,7 +353,7 @@ Usage:
   rs = run_many([SUBJECT, dict(SUBJECT, S=2.0)])
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 from concurrent.futures import ProcessPoolExecutor
 
@@ -309,9 +365,9 @@ from electroangiograph import bioimpedance, biopotential
 from electroangiograph import indices
 
 L = 10.0                 # segment length, mm
-DT, EVERY = 0.01, 5      # time step (s), record every 5th
+DT, EVERY = 0.01, 4      # time step (s), record every 4th
 FS = 1 / (DT * EVERY)    # sampling rate, Hz
-WARM, T_REC = 60.0, 120.0
+WARM, T_REC = 60.0, 245.76
 MID = 50                 # middle node of the 10 mm segment
 
 
@@ -339,7 +395,8 @@ def session(subj, p=PRM, a_fix=None):
                 a_mean=rec["a"].mean(axis=0),
                 rate=60.0 * spikes.size / T_REC,
                 mass_err=rec["mass_err"],
-                ind=indices(Z, U, FS, subj["hr"]))
+                ind=indices(Z, U, FS, subj["hr"],
+                            P=p_in(rec["t"])))
 
 
 # --------------------------------------------------------------
@@ -373,42 +430,56 @@ Cases:
      with known components, and the bioimpedance of a
      passive vessel against its quasi-static prediction.
   2. Healthy men, supine and standing (orthostatic test),
-     against the medians of Makarov et al. 2025.
+     against Makarov et al. 2025a, 2025b and 2026: medians,
+     standing/supine ratios, scatter, radar areas.
   3. Marker specificity: sweep sympathetic S and
      parasympathetic Pa levels, see which index follows
      which.
-  4. Active and passive pulsing, and denervation (the rat
-     femoral artery study, Tikhomirova et al. 2022).
-  5. Virtual patients and radar charts against the healthy
-     range.
+  4. Tone-dependent part of the pulsation, and acute
+     denervation (compared with Tikhomirova et al. 2022).
+  5. Virtual patients on the 4-axis radar chart of
+     Makarov et al. 2026, including a calcium-channel
+     blocker.
 
 Prints the numbers and saves case1..case5 PNGs next to this
-script. Takes about 2 minutes on 8 cores.
+script. Takes about 4 minutes on 8 cores.
 
 Usage:
   python run_cases.py
   python run_cases.py > run.log
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 import numpy as np
+from scipy import signal
 
 import figures
 from vessel_model import MMHG, PRM
 from autonomic import SUBJECT
-from electroangiograph import KEYS, bioimpedance, indices
-from electroangiograph import normalise, radar_area
-from recording import FS, L, run_many, session
+from electroangiograph import KEYS, RADAR4, RADAR7
+from electroangiograph import bioimpedance, highpass, indices
+from electroangiograph import normalise, radar_area, with_noise
+from recording import FS, L, T_REC, run_many, session
 
-# Medians (Q1; Q3) of healthy men, n = 19, Makarov et al.
-# 2025, Russian Cardiology Bulletin 20(4-2):117-125.
-DATA_SUPINE = dict(MR=26, THR=19, TPM=22, MV=18, THV=5,
-                   SPBR=1.1, SPBV=3.2)
-DATA_STAND = dict(MR=100, THR=39, TPM=9, MV=18, THV=8,
-                  SPBR=2.5, SPBV=2.9)
-DATA_AREA = (2.74, 9.28)
+# Healthy men, medians. Pelvic: Makarov et al. 2025b (Russian
+# Cardiology Bulletin), n = 19. Perirenal: Makarov et al. 2026
+# (BEBM 181(2)), n = 28 men, 56 regions; TPM = 1/TPrms_inv.
+DATA_PELVIC = (dict(MR=26, THR=19, TPM=22, MV=18, THV=5,
+                    SPBR=1.1, SPBV=3.2),
+               dict(MR=100, THR=39, TPM=9, MV=18, THV=8,
+                    SPBR=2.5, SPBV=2.9))
+DATA_RENAL = (dict(MR=18, THR=24, TPM=14.7, MV=16, THV=7.1),
+              dict(MR=60, THR=83, TPM=9.1, MV=22, THV=7.8))
+AREA7_PELVIC = (2.74, 9.28)              # 2025b
+AREA4_RENAL = ((1.4, 2.3, 4.2), (7.2, 12.3, 19.9))  # 2026
+# Per-subject standing/supine ratios, median (Makarov 2025a)
+OSC_2025A = dict(pelvic=dict(MR=4.7, THR=2.8, MV=1.8),
+                 lumbar=dict(MR=2.8, THR=2.8, MV=1.2))
+# Controlled hypertension / healthy, supine (Makarov 2026)
+CCB_RATIO = dict(MR=12 / 18, MV=9 / 16, TPM=14.5 / 14.7)
 N_POP = 12
+ALL = KEYS + ("TPM_inv",)
 
 
 # --------------------------------------------------------------
@@ -421,20 +492,23 @@ def show(label, ind):
 # --------------------------------------------------------------
 def synthetic_check():
     """Analyser on a signal with known band rms values."""
-    t = np.arange(0, 120.0, 1 / FS)
+    t = np.arange(0, T_REC, 1 / FS)
     harm = (0.8, 0.4, 0.2, 0.1)
     x = (1.0 * np.sin(2 * np.pi * 0.1 * t)
          + 0.5 * np.sin(2 * np.pi * 0.13 * t + 1.0)
          + 0.6 * np.sin(2 * np.pi * 0.35 * t)
          + sum(a * np.sin(2 * np.pi * 1.2 * (k + 1) * t + k)
                for k, a in enumerate(harm)))
-    exact = dict(MR=np.sqrt((1.0**2 + 0.5**2) / 2),
-                 THR=0.6 / np.sqrt(2),
-                 TPM=np.sqrt(sum(a * a for a in harm) / 2))
+    f = [0.1, 0.13, 0.35] + [1.2 * k for k in range(1, 5)]
+    g = np.abs(signal.sosfreqz(highpass(FS), worN=f, fs=FS)[1])
+    a = np.array([1.0, 0.5, 0.6] + list(harm)) * g
+    exact = dict(MR=np.sqrt((a[0]**2 + a[1]**2) / 2),
+                 THR=a[2] / np.sqrt(2),
+                 TPM=np.sqrt(np.sum(a[3:]**2) / 2))
     got = indices(x * 1e-3, x, FS, 1.2)
     for k, v in exact.items():
-        print(f"CASE1 analyser {k}: {got[k]:.4f} "
-              f"(exact {v:.4f})")
+        print(f"CASE1 analyser {k}: {got[k]:.4f} (exact "
+              f"{v:.4f} after the 0.03 Hz high-pass)")
     return t, x
 
 
@@ -465,6 +539,8 @@ def case1():
     figures.case1(t, x, r, Zq)
 
 
+
+
 # --------------------------------------------------------------
 def population():
     """Healthy virtual men: spread of autonomic levels."""
@@ -477,47 +553,110 @@ def population():
 
 
 # --------------------------------------------------------------
-def stand_up(s):
-    """Active orthostasis: the same subject standing."""
-    return dict(s, S=1.8 * s["S"], Pa=0.6 * s["Pa"],
+def stand_up(s, autonomic=True):
+    """Active orthostasis: the same subject standing.
+
+    autonomic=False keeps S and Pa at their supine values,
+    leaving only the mechanical changes.
+    """
+    k_s, k_p = (1.8, 0.6) if autonomic else (1.0, 1.0)
+    return dict(s, S=k_s * s["S"], Pa=k_p * s["Pa"],
                 hr=1.45, pulse=0.75 * s["pulse"],
                 P_mean=s["P_mean"] + 30.0)
 
 
 # --------------------------------------------------------------
-def quartiles(runs):
+def quartiles(runs, keys=ALL):
     """Q1, median, Q3 of each index over runs."""
     return {k: np.percentile([r["ind"][k] for r in runs],
-                             [25, 50, 75]) for k in KEYS}
+                             [25, 50, 75]) for k in keys}
+
+
+# --------------------------------------------------------------
+def scatter(q):
+    """Relative scatter (Q3 - Q1) / median."""
+    return (q[2] - q[0]) / q[1]
+
+
+# --------------------------------------------------------------
+def pelvic_table(qs, qt):
+    """Model medians and IQR against the pelvic data."""
+    ds, dt = DATA_PELVIC
+    for k in KEYS:
+        print(f"CASE2 {k:4s} supine {qs[k][1]:7.2f} "
+              f"({qs[k][0]:.2f}; {qs[k][2]:.2f}) "
+              f"data {ds[k]:5.1f} | standing "
+              f"{qt[k][1]:7.2f} ({qt[k][0]:.2f}; "
+              f"{qt[k][2]:.2f}) data {dt[k]:5.1f}")
+
+
+# --------------------------------------------------------------
+def ratio_table(sup, std, qs, qt):
+    """Standing/supine ratios and scatter vs the data."""
+    ds, dt = DATA_RENAL
+    for k in ("MR", "THR", "TPM", "MV", "THV"):
+        osc = np.median([b["ind"][k] / a["ind"][k]
+                         for a, b in zip(sup, std)])
+        ref = OSC_2025A["lumbar"].get(k)
+        ref_txt = f", 2025a lumbar {ref}" if ref else ""
+        print(f"CASE2 {k:4s} standing/supine: model "
+              f"{qt[k][1] / qs[k][1]:5.2f} (per subject "
+              f"{osc:5.2f}), perirenal 2026 "
+              f"{dt[k] / ds[k]:5.2f}{ref_txt}; scatter "
+              f"supine {scatter(qs[k]):.2f}, standing "
+              f"{scatter(qt[k]):.2f}")
+
+
+# --------------------------------------------------------------
+def radar_areas(sup, std, qs):
+    """Median radar areas, 7-axis and 4-axis."""
+    ref = {k: qs[k][1] for k in ALL}
+    for keys, name, data in ((RADAR7, "7-axis", AREA7_PELVIC),
+                             (RADAR4, "4-axis", AREA4_RENAL)):
+        a = [np.percentile([radar_area(normalise(
+                 r["ind"], ref, keys)) for r in rs],
+                 [25, 50, 75]) for rs in (sup, std)]
+        print(f"CASE2 {name} radar area: supine "
+              f"{a[0][1]:.2f} ({a[0][0]:.2f}; {a[0][2]:.2f}), "
+              f"standing {a[1][1]:.2f} ({a[1][0]:.2f}; "
+              f"{a[1][2]:.2f}); data {data}")
+
+
+# --------------------------------------------------------------
+def extra_lines(sup, std, mech):
+    """Noise floor, mechanical TPM fall, vasomotion, mass."""
+    thr = np.median([with_noise(r["ind"])["THR"] for r in sup])
+    print(f"CASE2 THR with skin-contact noise (4 mOhm): "
+          f"supine median {thr:.2f} mOhm")
+    tpm = [np.median([r["ind"]["TPM"] for r in rs])
+           for rs in (sup, mech, std)]
+    print(f"CASE2 TPM supine {tpm[0]:.2f}, standing with S "
+          f"and Pa unchanged {tpm[1]:.2f}, full standing "
+          f"{tpm[2]:.2f} mOhm")
+    rates = [np.mean([r["rate"] for r in rs])
+             for rs in (sup, std)]
+    err = max(r["mass_err"] for r in sup + std + mech)
+    print(f"CASE2 vasomotion: supine {rates[0]:.1f}/min, "
+          f"standing {rates[1]:.1f}/min; max mass err "
+          f"{err:.1e}")
 
 
 # --------------------------------------------------------------
 def case2():
-    """Case 2: supine vs standing against the 2025 data."""
+    """Case 2: supine vs standing against the data."""
     pop = population()
-    runs = run_many(pop + [stand_up(s) for s in pop])
-    sup, std = runs[:N_POP], runs[N_POP:]
+    runs = run_many(pop + [stand_up(s) for s in pop]
+                    + [stand_up(s, False) for s in pop])
+    sup, std = runs[:N_POP], runs[N_POP:2 * N_POP]
+    mech = runs[2 * N_POP:]
     qs, qt = quartiles(sup), quartiles(std)
-    for k in KEYS:
-        print(f"CASE2 {k:4s} supine {qs[k][1]:7.2f} "
-              f"({qs[k][0]:.2f}; {qs[k][2]:.2f}) "
-              f"data {DATA_SUPINE[k]:5.1f} | standing "
-              f"{qt[k][1]:7.2f} ({qt[k][0]:.2f}; "
-              f"{qt[k][2]:.2f}) data {DATA_STAND[k]:5.1f}")
-    ref = {k: qs[k][1] for k in KEYS}
-    areas = [np.median([radar_area(normalise(r["ind"], ref))
-                        for r in rs]) for rs in (sup, std)]
-    print(f"CASE2 radar area supine {areas[0]:.2f}, standing "
-          f"{areas[1]:.2f} (data {DATA_AREA[0]}, "
-          f"{DATA_AREA[1]})")
-    print(f"CASE2 vasomotion: supine "
-          f"{np.mean([r['rate'] for r in sup]):.1f}/min, "
-          f"standing {np.mean([r['rate'] for r in std]):.1f}"
-          f"/min; max mass err "
-          f"{max(r['mass_err'] for r in runs):.1e}")
-    figures.case2(sup[0], std[0], qs, qt, DATA_SUPINE,
-                  DATA_STAND)
-    return qs
+    pelvic_table(qs, qt)
+    ratio_table(sup, std, qs, qt)
+    radar_areas(sup, std, qs)
+    extra_lines(sup, std, mech)
+    ds, dt = DATA_PELVIC
+    figures.case2(sup[0], std[0], qs, qt, ds, dt)
+    return sup
 
 
 # --------------------------------------------------------------
@@ -536,29 +675,31 @@ def case3():
 
 # --------------------------------------------------------------
 def split(r, rp):
-    """Indices of the passive and the active part of Z."""
-    act = r["Z"] - rp["Z"] + rp["Z"].mean()
+    """Indices of the frozen-tone and tone-dependent parts."""
+    tone = r["Z"] - rp["Z"] + rp["Z"].mean()
     return (rp["ind"],
-            indices(act, r["U"], FS, SUBJECT["hr"]))
+            indices(tone, r["U"], FS, SUBJECT["hr"]))
 
 
 # --------------------------------------------------------------
 def case4():
-    """Case 4: active vs passive pulsing; denervation."""
+    """Case 4: tone-dependent pulsation; denervation."""
     subs = [SUBJECT, dict(SUBJECT, innerv=0.0)]
     full = run_many(subs)
     frozen = run_many(subs, a_fixes=[r["a_mean"] for r in full])
     out = []
     for s, r, rp in zip(subs, full, frozen):
-        pas, act = split(r, rp)
+        fro, tone = split(r, rp)
         lab = "intact" if s["innerv"] else "denervated"
         print(f"CASE4 {lab:10s}: mean Z {r['Z'].mean():.4f} "
-              f"ohm, d {r['d'].mean():.3f} mm")
+              f"ohm, d {r['d'].mean():.3f} mm, pulse phase "
+              f"Z vs BP {r['ind']['PH']:.0f} deg")
         for k in ("MR", "THR", "TPM"):
             print(f"CASE4 {lab:10s} {k:3s}: total "
-                  f"{r['ind'][k]:6.2f}, passive {pas[k]:6.2f}, "
-                  f"active {act[k]:6.2f} mOhm")
-        out.append((lab, r["ind"], pas, act, r, rp))
+                  f"{r['ind'][k]:6.2f}, frozen tone "
+                  f"{fro[k]:6.2f}, tone-dependent "
+                  f"{tone[k]:6.2f} mOhm")
+        out.append((lab, r["ind"], fro, tone, r, rp))
     figures.case4(out)
 
 
@@ -572,23 +713,35 @@ def patients():
         ("B: hypertension, stiff arteries",
          dict(SUBJECT, P_mean=120.0, pulse=60.0),
          dict(PRM, K=6.0e4)),
+        ("C: controlled on Ca-channel blocker",
+         dict(SUBJECT, P_mean=100.0), dict(PRM, gCa=3.2)),
         ("A after local denervation",
          dict(neuro, innerv=0.0), PRM),
     ]
 
 
 # --------------------------------------------------------------
-def case5(qs):
-    """Case 5: radar charts of virtual patients."""
+def case5(sup):
+    """Case 5: 4-axis radar charts of virtual patients."""
     pts = patients()
     runs = run_many([s for _, s, _ in pts],
                     params=[p for _, _, p in pts])
-    ref = {k: qs[k][1] for k in KEYS}
+    qs = quartiles(sup)
+    ref = {k: qs[k][1] for k in ALL}
+    healthy = np.percentile([radar_area(normalise(
+        r["ind"], ref, RADAR4)) for r in sup], [25, 50, 75])
+    print(f"CASE5 healthy 4-axis area {healthy[1]:.2f} "
+          f"({healthy[0]:.2f}; {healthy[2]:.2f}); data 2.3 "
+          f"(1.4; 4.2)")
     for (lab, _, _), r in zip(pts, runs):
-        rr = normalise(r["ind"], ref)
-        show(f"CASE5 {lab}", r["ind"])
-        print(f"CASE5 {lab}: radar area {radar_area(rr):.2f}"
-              f" (healthy median 2.74)")
+        rel = normalise(r["ind"], ref, ("MR", "MV", "TPM"))
+        area = radar_area(normalise(r["ind"], ref, RADAR4))
+        print(f"CASE5 {lab}: 4-axis area {area:.2f}"
+              f"; MR {rel[0]:.2f}, MV {rel[1]:.2f}, TPM "
+              f"{rel[2]:.2f} of healthy median")
+    print(f"CASE5 data, controlled hypertension / healthy: "
+          f"MR {CCB_RATIO['MR']:.2f}, MV {CCB_RATIO['MV']:.2f},"
+          f" TPM {CCB_RATIO['TPM']:.2f}")
     figures.case5(pts, runs, qs)
 
 
@@ -596,10 +749,10 @@ def case5(qs):
 def main():
     """Run all five cases."""
     case1()
-    qs = case2()
+    sup = case2()
     case3()
     case4()
-    case5(qs)
+    case5(sup)
 
 
 # --------------------------------------------------------------
@@ -621,7 +774,7 @@ Usage:
   figures.case1(t, x, r, Zq)        # called by run_cases.py
 
 Created: 2026-12-03
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 """
 from pathlib import Path
 
@@ -630,8 +783,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from electroangiograph import KEYS, MAYER, TRAUBE, spectrum
-from electroangiograph import normalise
+from electroangiograph import KEYS, MAYER, RADAR4, TRAUBE
+from electroangiograph import normalise, spectrum
 from recording import FS
 
 OUT = Path(__file__).parent
@@ -729,7 +882,7 @@ def index_dots(ax, qs, qt, ds, dt):
     ax.set_yscale("log")
     ax.set_xticks(xs, [f"{k}\n{UNITS[k]}" for k in KEYS])
     finish(ax, "value", "Indices: model (median, IQR) vs "
-           "Makarov et al. 2025 (median)")
+           "Makarov et al. 2025b, pelvic (median)")
 
 
 # --------------------------------------------------------------
@@ -780,14 +933,14 @@ def case3(S_vals, Pa_vals, runs):
 
 # --------------------------------------------------------------
 def split_bars(ax, rows):
-    """Total, passive and active rms for MR, THR, TPM."""
+    """Total, frozen-tone and tone-dependent rms."""
     keys, w = ("MR", "THR", "TPM"), 0.13
     xs = np.arange(len(keys))
     j = 0
     for lab, tot, pas, act in rows:
         for part, vals, hatch in (("total", tot, None),
-                                  ("passive", pas, "//"),
-                                  ("active", act, "..")):
+                                  ("frozen tone", pas, "//"),
+                                  ("tone-dependent", act, "..")):
             col = C[0] if lab == "intact" else C[1]
             ax.bar(xs + (j - 2.5) * w, [vals[k] for k in keys],
                    w * .9, color=col, hatch=hatch,
@@ -795,12 +948,13 @@ def split_bars(ax, rows):
                    label=f"{lab}, {part}")
             j += 1
     ax.set_xticks(xs, keys)
-    finish(ax, "rms (mOhm)", "Passive and active parts of Z")
+    finish(ax, "rms (mOhm)",
+           "Frozen-tone and tone-dependent parts of Z")
 
 
 # --------------------------------------------------------------
 def case4(rows):
-    """Active vs passive pulsing; denervation."""
+    """Tone-dependent pulsation; denervation."""
     fig, ax = plt.subplots(1, 3, figsize=(16, 4.8))
     r, rp = rows[0][4], rows[0][5]
     for a_, span in ((ax[0], 60.0), (ax[1], 3.0)):
@@ -813,33 +967,35 @@ def case4(rows):
         finish(a_, "Z - mean (mOhm)",
                f"Intact vessel, first {span:g} s", "t (s)")
     split_bars(ax[2], [row[:4] for row in rows])
-    fig.suptitle("Case 4: active and passive pulsing, intact "
-                 "and denervated vessel")
+    fig.suptitle("Case 4: tone-dependent part of the pulsation, "
+                 "intact and acutely denervated vessel")
     save(fig, "case4_active_passive.png")
 
 
 # --------------------------------------------------------------
 def case5(pts, runs, qs):
-    """Radar charts of patients against the healthy IQR."""
-    ref = {k: qs[k][1] for k in KEYS}
-    ang = np.linspace(0, 2 * np.pi, len(KEYS), endpoint=False)
+    """4-axis radar of patients against the healthy IQR."""
+    keys = RADAR4
+    ref = {k: qs[k][1] for k in keys}
+    ang = np.linspace(0, 2 * np.pi, len(keys), endpoint=False)
     ring = np.r_[ang, ang[0]]
-    lo = normalise({k: qs[k][0] for k in KEYS}, ref)
-    hi = normalise({k: qs[k][2] for k in KEYS}, ref)
+    lo = normalise({k: qs[k][0] for k in keys}, ref, keys)
+    hi = normalise({k: qs[k][2] for k in keys}, ref, keys)
     fig = plt.figure(figsize=(9, 9.5))
     ax = fig.add_subplot(projection="polar")
     ax.fill_between(ring, np.r_[lo, lo[0]], np.r_[hi, hi[0]],
                     color=GREY, alpha=.3, label="healthy IQR")
     ax.plot(ring, np.ones_like(ring), color=GREY, lw=1)
     for i, ((lab, _, _), r) in enumerate(zip(pts, runs)):
-        v = normalise(r["ind"], ref)
+        v = normalise(r["ind"], ref, keys)
         ax.plot(ring, np.r_[v, v[0]], "o-", color=C[i],
                 lw=2, label=lab)
-    ax.set_xticks(ang, KEYS)
+    ax.set_xticks(ang, ["THR", "MR", "1/TPM", "MV"])
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06),
               ncol=2, fontsize=9)
-    ax.set_title("Case 5: virtual patients, indices "
-                 "normalised to the healthy median", pad=24)
+    ax.set_title("Case 5: virtual patients on the 4-axis chart "
+                 "of Makarov et al. 2026\n(each index divided "
+                 "by the healthy supine median)", pad=24)
     save(fig, "case5_radar.png")
 ```
 
@@ -1192,46 +1348,54 @@ def upcross(v, ts, thr=0.0):
 ## Output of the last run (run.log)
 
 ```
-CASE1 analyser MR: 0.7896 (exact 0.7906)
-CASE1 analyser THR: 0.4243 (exact 0.4243)
-CASE1 analyser TPM: 0.6519 (exact 0.6519)
-CASE1 passive vessel: TPM 26.16 mOhm, quasi-static 26.16 mOhm (-0.0%), mass err 1.0e-08
-CASE2 MR   supine   25.39 (20.41; 28.09) data  26.0 | standing  101.66 (100.31; 104.02) data 100.0
-CASE2 THR  supine    2.86 (2.34; 3.11) data  19.0 | standing    2.71 (2.51; 2.80) data  39.0
-CASE2 TPM  supine   20.62 (18.77; 21.61) data  22.0 | standing   13.48 (12.97; 13.92) data   9.0
-CASE2 MV   supine   18.54 (15.06; 20.03) data  18.0 | standing   52.13 (51.60; 52.98) data  18.0
-CASE2 THV  supine    2.99 (2.45; 3.25) data   5.0 | standing   13.70 (13.52; 13.79) data   8.0
-CASE2 SPBR supine    8.68 (7.72; 14.34) data   1.1 | standing   37.53 (36.93; 40.72) data   2.5
-CASE2 SPBV supine    5.66 (4.57; 6.39) data   3.2 | standing    3.82 (3.77; 3.86) data   2.9
-CASE2 radar area supine 2.79, standing 17.70 (data 2.74, 9.28)
-CASE2 vasomotion: supine 0.5/min, standing 3.0/min; max mass err 9.7e-09
-CASE3 S=0.50 Pa=0.5 spikes=0.0/min: MR=12.05 THR=1.23 TPM=21.19 MV=8.81 THV=1.30 SPBR=9.83 SPBV=6.77
-CASE3 S=1.00 Pa=0.5 spikes=0.0/min: MR=25.31 THR=1.24 TPM=20.61 MV=18.51 THV=1.35 SPBR=20.39 SPBV=13.74
-CASE3 S=1.25 Pa=0.5 spikes=3.0/min: MR=105.25 THR=3.56 TPM=18.41 MV=53.14 THV=13.05 SPBR=29.59 SPBV=4.07
-CASE3 S=1.50 Pa=0.5 spikes=3.0/min: MR=103.25 THR=3.16 TPM=18.40 MV=51.87 THV=13.70 SPBR=32.70 SPBV=3.79
-CASE3 S=2.00 Pa=0.5 spikes=3.0/min: MR=99.21 THR=3.07 TPM=18.22 MV=50.15 THV=14.09 SPBR=32.28 SPBV=3.56
-CASE3 S=0.50 Pa=1.0 spikes=0.0/min: MR=11.04 THR=2.47 TPM=21.36 MV=8.07 THV=2.58 SPBR=4.47 SPBV=3.12
-CASE3 S=1.00 Pa=1.0 spikes=0.0/min: MR=24.44 THR=2.46 TPM=20.81 MV=17.93 THV=2.57 SPBR=9.94 SPBV=6.99
-CASE3 S=1.25 Pa=1.0 spikes=3.0/min: MR=107.27 THR=4.64 TPM=18.47 MV=54.36 THV=12.17 SPBR=23.11 SPBV=4.47
-CASE3 S=1.50 Pa=1.0 spikes=3.0/min: MR=104.72 THR=3.84 TPM=18.52 MV=52.46 THV=13.57 SPBR=27.27 SPBV=3.87
-CASE3 S=2.00 Pa=1.0 spikes=3.0/min: MR=100.86 THR=3.05 TPM=18.36 MV=50.61 THV=14.72 SPBR=33.05 SPBV=3.44
-CASE3 S=0.50 Pa=2.0 spikes=0.0/min: MR=9.31 THR=5.01 TPM=21.68 MV=6.79 THV=5.09 SPBR=1.86 SPBV=1.33
-CASE3 S=1.00 Pa=2.0 spikes=0.0/min: MR=21.97 THR=4.95 TPM=21.19 MV=16.19 THV=5.08 SPBR=4.44 SPBV=3.19
-CASE3 S=1.25 Pa=2.0 spikes=0.0/min: MR=28.94 THR=4.95 TPM=20.87 MV=20.91 THV=5.02 SPBR=5.84 SPBV=4.17
-CASE3 S=1.50 Pa=2.0 spikes=3.0/min: MR=108.11 THR=6.37 TPM=18.65 MV=54.28 THV=12.17 SPBR=16.97 SPBV=4.46
-CASE3 S=2.00 Pa=2.0 spikes=3.0/min: MR=103.47 THR=4.74 TPM=18.65 MV=51.37 THV=15.38 SPBR=21.81 SPBV=3.34
-CASE4 intact    : mean Z 39.2338 ohm, d 3.053 mm
-CASE4 intact     MR : total  24.44, passive   4.03, active  20.54 mOhm
-CASE4 intact     THR: total   2.46, passive   2.69, active   0.49 mOhm
-CASE4 intact     TPM: total  20.81, passive  20.80, active   0.54 mOhm
-CASE4 denervated: mean Z 39.1989 ohm, d 3.124 mm
-CASE4 denervated MR : total   7.50, passive   4.22, active   3.33 mOhm
-CASE4 denervated THR: total   2.51, passive   2.81, active   0.40 mOhm
-CASE4 denervated TPM: total  21.73, passive  21.73, active   0.09 mOhm
-CASE5 A: hypertension, sympathetic overdrive: MR=101.92 THR=2.65 TPM=24.70 MV=51.80 THV=13.83 SPBR=38.44 SPBV=3.75
-CASE5 A: hypertension, sympathetic overdrive: radar area 18.46 (healthy median 2.74)
-CASE5 B: hypertension, stiff arteries: MR=14.59 THR=1.64 TPM=21.96 MV=12.00 THV=2.56 SPBR=8.90 SPBV=4.69
-CASE5 B: hypertension, stiff arteries: radar area 1.72 (healthy median 2.74)
-CASE5 A after local denervation: MR=13.13 THR=1.42 TPM=28.68 MV=4.70 THV=1.55 SPBR=9.26 SPBV=3.03
-CASE5 A after local denervation: radar area 1.11 (healthy median 2.74)
+CASE1 analyser MR: 0.7755 (exact 0.7702 after the 0.03 Hz high-pass)
+CASE1 analyser THR: 0.4231 (exact 0.4233 after the 0.03 Hz high-pass)
+CASE1 analyser TPM: 0.6518 (exact 0.6518 after the 0.03 Hz high-pass)
+CASE1 passive vessel: TPM 26.15 mOhm, quasi-static 26.15 mOhm (-0.0%), mass err 2.1e-08
+CASE2 MR   supine   24.66 (19.85; 27.24) data  26.0 | standing   88.81 (87.58; 90.69) data 100.0
+CASE2 THR  supine    2.85 (2.34; 3.11) data  19.0 | standing    2.04 (1.78; 2.17) data  39.0
+CASE2 TPM  supine   20.62 (18.92; 21.60) data  22.0 | standing   13.45 (12.91; 13.86) data   9.0
+CASE2 MV   supine   18.03 (14.66; 19.46) data  18.0 | standing   49.92 (49.58; 50.55) data  18.0
+CASE2 THV  supine    2.95 (2.42; 3.21) data   5.0 | standing   12.95 (12.75; 13.17) data   8.0
+CASE2 SPBR supine    8.44 (7.51; 14.11) data   1.1 | standing   44.27 (40.77; 50.25) data   2.5
+CASE2 SPBV supine    5.57 (5.13; 6.30) data   3.2 | standing    3.85 (3.77; 3.92) data   2.9
+CASE2 MR   standing/supine: model  3.60 (per subject  3.60), perirenal 2026  3.33, 2025a lumbar 2.8; scatter supine 0.30, standing 0.04
+CASE2 THR  standing/supine: model  0.71 (per subject  0.66), perirenal 2026  3.46, 2025a lumbar 2.8; scatter supine 0.27, standing 0.19
+CASE2 TPM  standing/supine: model  0.65 (per subject  0.64), perirenal 2026  0.62; scatter supine 0.13, standing 0.07
+CASE2 MV   standing/supine: model  2.77 (per subject  2.77), perirenal 2026  1.38, 2025a lumbar 1.2; scatter supine 0.27, standing 0.02
+CASE2 THV  standing/supine: model  4.39 (per subject  4.47), perirenal 2026  1.10; scatter supine 0.27, standing 0.03
+CASE2 7-axis radar area: supine 2.79 (2.22; 3.56), standing 18.13 (16.96; 19.49); data (2.74, 9.28)
+CASE2 4-axis radar area: supine 1.88 (1.43; 2.12), standing 7.27 (6.86; 7.44); data ((1.4, 2.3, 4.2), (7.2, 12.3, 19.9))
+CASE2 THR with skin-contact noise (4 mOhm): supine median 4.91 mOhm
+CASE2 TPM supine 20.62, standing with S and Pa unchanged 15.10, full standing 13.45 mOhm
+CASE2 vasomotion: supine 0.5/min, standing 3.2/min; max mass err 2.6e-08
+CASE3 S=0.50 Pa=0.5 spikes=0.0/min: MR=11.71 THR=1.22 TPM=21.18 MV=8.56 THV=1.29 SPBR=9.59 SPBV=6.63
+CASE3 S=1.00 Pa=0.5 spikes=0.0/min: MR=24.60 THR=1.22 TPM=20.60 MV=17.98 THV=1.31 SPBR=20.15 SPBV=13.71
+CASE3 S=1.25 Pa=0.5 spikes=3.2/min: MR=92.22 THR=3.24 TPM=18.50 MV=51.18 THV=11.80 SPBR=28.46 SPBV=4.34
+CASE3 S=1.50 Pa=0.5 spikes=3.2/min: MR=90.84 THR=2.58 TPM=18.44 MV=50.44 THV=12.76 SPBR=35.14 SPBV=3.95
+CASE3 S=2.00 Pa=0.5 spikes=3.2/min: MR=87.89 THR=2.33 TPM=18.20 MV=49.46 THV=13.34 SPBR=37.66 SPBV=3.71
+CASE3 S=0.50 Pa=1.0 spikes=0.0/min: MR=10.73 THR=2.46 TPM=21.35 MV=7.85 THV=2.57 SPBR=4.36 SPBV=3.05
+CASE3 S=1.00 Pa=1.0 spikes=0.0/min: MR=23.74 THR=2.45 TPM=20.80 MV=17.44 THV=2.53 SPBR=9.68 SPBV=6.88
+CASE3 S=1.25 Pa=1.0 spikes=3.2/min: MR=93.86 THR=4.54 TPM=18.62 MV=52.05 THV=10.46 SPBR=20.67 SPBV=4.97
+CASE3 S=1.50 Pa=1.0 spikes=3.2/min: MR=92.00 THR=3.37 TPM=18.58 MV=50.73 THV=12.49 SPBR=27.26 SPBV=4.06
+CASE3 S=2.00 Pa=1.0 spikes=3.2/min: MR=89.20 THR=2.01 TPM=18.34 MV=49.67 THV=14.15 SPBR=44.39 SPBV=3.51
+CASE3 S=0.50 Pa=2.0 spikes=0.0/min: MR=9.05 THR=5.00 TPM=21.67 MV=6.61 THV=5.08 SPBR=1.81 SPBV=1.30
+CASE3 S=1.00 Pa=2.0 spikes=0.0/min: MR=21.35 THR=4.95 TPM=21.18 MV=15.77 THV=5.03 SPBR=4.31 SPBV=3.13
+CASE3 S=1.25 Pa=2.0 spikes=0.0/min: MR=27.86 THR=4.94 TPM=20.87 MV=20.29 THV=4.95 SPBR=5.64 SPBV=4.10
+CASE3 S=1.50 Pa=2.0 spikes=3.2/min: MR=94.83 THR=6.28 TPM=18.76 MV=52.06 THV=10.24 SPBR=15.10 SPBV=5.08
+CASE3 S=2.00 Pa=2.0 spikes=3.2/min: MR=91.26 THR=3.96 TPM=18.67 MV=49.93 THV=14.80 SPBR=23.03 SPBV=3.37
+CASE4 intact    : mean Z 39.2333 ohm, d 3.054 mm, pulse phase Z vs BP 180 deg
+CASE4 intact     MR : total  23.74, frozen tone   3.92, tone-dependent  19.93 mOhm
+CASE4 intact     THR: total   2.45, frozen tone   2.68, tone-dependent   0.44 mOhm
+CASE4 intact     TPM: total  20.80, frozen tone  20.80, tone-dependent   0.54 mOhm
+CASE4 denervated: mean Z 39.1987 ohm, d 3.124 mm, pulse phase Z vs BP 180 deg
+CASE4 denervated MR : total   7.29, frozen tone   4.10, tone-dependent   3.24 mOhm
+CASE4 denervated THR: total   2.50, frozen tone   2.80, tone-dependent   0.40 mOhm
+CASE4 denervated TPM: total  21.72, frozen tone  21.72, tone-dependent   0.09 mOhm
+CASE5 healthy 4-axis area 1.88 (1.43; 2.12); data 2.3 (1.4; 4.2)
+CASE5 A: hypertension, sympathetic overdrive: 4-axis area 4.80; MR 3.62, MV 2.77, TPM 1.19 of healthy median
+CASE5 B: hypertension, stiff arteries: 4-axis area 0.93; MR 0.58, MV 0.65, TPM 1.06 of healthy median
+CASE5 C: controlled on Ca-channel blocker: 4-axis area 1.17; MR 0.65, MV 0.63, TPM 1.04 of healthy median
+CASE5 A after local denervation: 4-axis area 0.47; MR 0.52, MV 0.25, TPM 1.39 of healthy median
+CASE5 data, controlled hypertension / healthy: MR 0.67, MV 0.56, TPM 0.99
 ```

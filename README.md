@@ -12,7 +12,11 @@ S. V. Revenko's electroangiology research (see
   (sympathetic, parasympathetic, heart, breathing), recorded by a
   virtual electroangiograph (bioimpedance, biopotential, harmonic
   analysis of Mayer, Traube-Hering and pulse bands). Compared with
-  Makarov et al. 2025 and Tikhomirova et al. 2022.
+  Makarov et al. 2025a, 2025b, 2026 and the rat studies.
+  `update_suggestions.md` lists what the full papers changed.
   Documents: `part_1_research`, `part_2_modeling`,
   `part_3_python_code` (`.md` and `.pdf`).
   Run: `cd vessel_4 && python run_cases.py > run.log`.
+- `papers_orig/`: the group's papers as received (Russian and
+  English). `papers_eng/`: one English PDF per paper.
+  `papers_eng_md/`, `papers_orig_md/`: Markdown text copies.
