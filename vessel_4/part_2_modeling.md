@@ -65,6 +65,26 @@ following changed:
   pulsing". In the rat papers "active pulsing" is a different
   thing, explained in Case 4.
 
+### After Revenko's answers, 15 December
+
+Four open questions were put to S. V. Revenko. His answers
+(personal communication, 2026) do not change any computed number,
+but they change how three results should be read, and the text now
+says so:
+
+- MR is the rms over the whole 0.03-0.2 Hz band, and real
+  vasomotion enters it as irregular 1/f noise that is partly
+  filtered out and partly discounted by the analyst. The model's
+  MR jump at the vasomotion threshold (Case 3) is an upper bound.
+- Active pulsing, and more often the intermediate mode, is seen in
+  humans as well as rats. The model's "heartbeat pulsation is
+  passive" (Case 4) describes the model, not the subjects.
+- The rat probe current offsets the depolarisation left by the
+  surgery, rather than driving the artery artificially. Whether
+  that is the whole story is still open.
+- The 2025a and 2026 healthy groups do not overlap, so the pelvic
+  and perirenal comparisons are independent tests.
+
 ## 3. The model
 
 ### 3.1 The picture
@@ -387,10 +407,18 @@ ideally.**
   S = 1.5. So parasympathetic tone shows up in MR too, by deciding
   whether the vessel oscillates at all.
 
-Whether MR in the papers means the whole 0.03-0.2 Hz band or only
-the main Mayer peak matters here: with the whole band, the
-harmonics of vasomotion add to MR. This question has been sent to
-Revenko.
+How much of this jump would survive in a real recording is now
+clearer. Revenko confirms that MR is the rms over the whole
+0.03-0.2 Hz band, so vasomotion does enter MR; but real vasomotion
+is irregular and arrives as "rosy" 1/f noise rather than as sharp
+harmonics, it is partly removed by the 0.03 Hz high-pass, and when
+such noise was visible his group deflated the reported Mayer peak
+instead of counting it (personal communication, 2026). The model's
+vasomotion is a clean periodic oscillator, so its harmonics all
+fall inside the band and all count. The four-fold jump is
+therefore an upper bound on the real effect. The direction stands:
+MR saturates once the vessels oscillate, and part of a high MR can
+be vasomotion rather than nerve drive.
 
 ### Case 4: tone-dependent pulsation and acute denervation
 
@@ -439,6 +467,18 @@ when blood pressure falls below about 13 mmHg. The model reproduces
 only the passive or TTX-blocked state. Producing active mode needs
 a fast sodium current and a fast contraction, which the model does
 not have (see Section 7).
+
+This gap is not confined to rats. Revenko reports signs of active
+pulsing in humans too, in the pelvic and perirenal regions, with
+the *intermediate* mode the one seen most often: a dilation
+followed by a constriction inside the same beat, the two partly
+cancelling (personal communication, 2026). Human TPM is therefore
+not the purely passive quantity the model computes, and a model
+TPM that matches the measured one may be matching a partly
+cancelled sum by accident. It also turns the phase index into a
+test that can be run on existing human recordings: a pulse phase
+near 180° is passive, near 0° active, and an intermediate mode
+shows as a phase in between with a smaller first harmonic.
 
 **Acute denervation does not reproduce the rat results.** In the
 model, cutting the nerves relaxes the artery (diameter 3.054 to
@@ -513,23 +553,29 @@ The model's healthy area is 1.88 (1.43; 2.12), against 2.3 (1.4;
    proportion to sympathetic drive.
 3. **But MR saturates, and the model's population is too uniform.**
    Once the vessels start to oscillate on their own, MR jumps about
-   four times and stops growing. A single artery gives far less
-   spread between subjects than the data.
+   four times and stops growing. The jump is an upper bound: real
+   vasomotion is irregular 1/f noise, part of which the filter and
+   the analyst remove. A single artery also gives far less spread
+   between subjects than the data.
 4. **The arteries cannot explain THR.** Realistic arterial pressure
    waves give a respiratory impedance wave 7 to 40 times smaller
    than measured, below the contact noise, and one that does not
-   rise on standing. The authors' own "respiratory artifact" label
-   agrees. Reading THR as a parasympathetic marker needs care.
+   rise on standing. The shortfall shows up against the pelvic and
+   the perirenal data, which come from separate groups of men, so
+   it is confirmed twice. The authors' own "respiratory artifact"
+   label agrees. Reading THR as a parasympathetic marker needs care.
 5. **THV can be contaminated by vasomotion.** Sharp vasomotion
    spikes put their harmonics into the respiratory band.
 6. **TPM mostly reports pulse pressure.** Three quarters of its fall
    on standing comes from the smaller pulse, not from the nerves.
    A low MR can come from calcium-channel blockers or stiff
    arteries as well as from low sympathetic activity.
-7. **The model has only passive pulsing.** The rats' active mode,
-   with in-beat constriction and a fast sodium potential, is outside
-   the model, and so are the large changes in rats weeks after
-   denervation.
+7. **The model has only passive pulsing.** The active mode, with
+   in-beat constriction and a fast sodium potential, is outside the
+   model, and so are the large changes in rats weeks after
+   denervation. Since active and, more often, intermediate pulsing
+   also occur in human pelvic and perirenal recordings, this is a
+   limitation for the human cases too, not only for the rat ones.
 
 ### Experiments the model suggests
 
@@ -546,9 +592,12 @@ The model's healthy area is 1.88 (1.43; 2.12), against 2.3 (1.4;
 - **Separate pulse pressure from TPM.** Record blood pressure with
   the impedance and divide TPM by the pulse pressure, as the rat
   papers do with RE and RR.
-- **Look for active pulsing in humans.** Report the phase of the
-  heartbeat in Z against blood pressure. A phase near 0° would show
-  active pulsing; near 180° passive.
+- **Map the pulsing mode in humans.** Report the phase of the
+  heartbeat in Z against blood pressure: near 0° active, near 180°
+  passive, in between intermediate. Revenko already sees active
+  and, more often, intermediate pulsing in the pelvic and
+  perirenal regions; a published phase distribution by region and
+  posture would give vessel_5 a target to fit.
 - **Follow MV and TPM after renal denervation**, early and weeks
   later. The model predicts MV down and TPM up at first.
 
@@ -565,6 +614,10 @@ The model's healthy area is 1.88 (1.43; 2.12), against 2.3 (1.4;
 - The nerve inputs are sinusoids with fixed phases. Real Mayer waves
   wander in frequency and amplitude, and real sympathetic activity
   comes in bursts.
+- The model's vasomotion is periodic, so all its harmonics fall
+  inside the Mayer band. Real vasomotion is irregular and appears
+  as 1/f noise, so the model overstates how much vasomotion adds
+  to MR and THV.
 - The muscle, sensor and nerve-current parameters are
   phenomenological, carried over from vessel_1 to vessel_3. The
   strength of the nerve currents was chosen to put the healthy
@@ -582,8 +635,15 @@ The model's healthy area is 1.88 (1.43; 2.12), against 2.3 (1.4;
   current with inactivation, a stretch-driven depolarisation that
   acts within a beat, and a fast contraction (latency about
   100 ms). Make the resting potential a parameter, standing in for
-  surgical depolarisation or the effect of the measuring current,
-  and sweep it to get passive, intermediate and active modes.
+  surgical depolarisation offset by the measuring current, and
+  sweep it to get passive, intermediate and active modes. The
+  intermediate mode is the first target, since it is the one seen
+  most often in humans.
+- **Irregular vasomotion.** Replace the periodic oscillator with
+  jittered periods, or several segments running out of step, and
+  check that its spectrum is 1/f rather than a comb of harmonics.
+  Then repeat Case 3 to see how much of the four-fold MR jump
+  survives.
 - **A rat setup** to test against the rat papers: electrodes 4 mm
   apart directly on a 0.5 mm artery (Z about 1580 Ohm), heart rate
   7.1 Hz, breathing 1.4 Hz, blood pressure 126 mmHg with a 34 mmHg

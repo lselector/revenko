@@ -2,11 +2,13 @@
 
 December 2026. Based on the 9 English papers in `papers_eng_md/`.
 
-**Status, 4 December 2026:** Tier 1 is done. One change from the
+**Status, 15 December 2026:** Tier 1 is done. One change from the
 plan: the perirenal data are compared through standing/supine
 ratios and radar areas, which do not depend on the instrument
-gains, instead of refitting the gains per region. Tier 2 waits for
-vessel_5 and for Revenko's answers to the questions in Section 3.
+gains, instead of refitting the gains per region. Revenko has
+answered the four questions (Section 3); his answers are folded
+into Parts 1 and 2 and sharpen the vessel_5 list. Tier 2 waits for
+vessel_5.
 Vessel_4 was built from the 2025 Cardiobulletin paper (full text)
 and the abstracts of the others. This note lists what the full
 papers change, file by file, in order of importance.
@@ -233,13 +235,62 @@ after the changes.
    segments with different thresholds, and a venous/respiratory
    compartment for THR.
 
-## 3. Questions for Revenko
+## 3. Questions for Revenko, with his answers
 
-1. Is MR the fundamental Mayer peak only, or the whole 0.03-0.2 Hz
-   band? With the whole band, vasomotion harmonics inflate MR.
-2. Could the human recordings contain active pulsing, given the
-   much lower current density at the artery?
-3. Is the active mode in rats physiological, revealed when the
-   probe current offsets surgical depolarisation, or created by the
-   current itself?
-4. Do the 2025a and 2026 healthy groups overlap?
+Answered by S. V. Revenko, personal communication, 15 December
+2026.
+
+**1. Is MR the fundamental Mayer peak only, or the whole
+0.03-0.2 Hz band?**
+
+The whole 0.03-0.2 Hz band. Vasomotion is not regular: it produces
+"rosy" 1/f noise, partly suppressed by the high-pass filter. When
+that noise was evident, the MR peak was "deflated" by hand rather
+than inflated.
+
+*Consequence for the model.* Case 3's four-fold jump of MR at the
+vasomotion threshold is an upper bound. The model's vasomotion is
+a clean, regular oscillator whose harmonics all land inside the
+band; real vasomotion spreads as 1/f noise and is partly filtered
+and partly discounted by the analyst. Vessel_5 should make
+vasomotion irregular (jittered period or several segments out of
+step) and check that its spectrum is 1/f rather than a comb.
+
+**2. Could the human recordings contain active pulsing?**
+
+Yes. Signs of active pulsing were seen in humans in the pelvic and
+perirenal regions, but the most frequent human mode is
+*intermediate*.
+
+*Consequence for the model.* TPM in humans is not a purely passive
+quantity, so Case 4's "heartbeat pulsation is passive" describes
+the model, not the subjects. The phase index (Section 2, Tier 1)
+is now a measurable prediction rather than a thought experiment,
+and the intermediate mode (dilation then constriction within one
+beat, partly cancelling) becomes the main target for vessel_5, not
+the full active mode.
+
+**3. Is the rat active mode physiological, or created by the probe
+current?**
+
+The probe current offsets the surgical depolarisation. Whether
+that is the whole origin of active pulsing in rats is still open;
+the group is testing it in human patients, where the current
+density is far lower.
+
+*Consequence for the model.* The vessel_5 resting-potential sweep
+keeps its planned meaning: the probe current acts as
+hyperpolarisation that restores excitability lost to surgery, not
+as an artificial driver. Both readings should be left open in the
+text.
+
+**4. Do the 2025a and 2026 healthy groups overlap?**
+
+No. The two healthy groups are independent.
+
+*Consequence for the model.* Pelvic (2025a) and perirenal (2026)
+targets come from separate cohorts, so a model that misses one and
+fits the other cannot be excused by shared subjects. The 8-fold
+(supine) and 31-fold (standing) THR shortfall against 2026 is an
+independent confirmation of the pelvic shortfall, not a restatement
+of it.

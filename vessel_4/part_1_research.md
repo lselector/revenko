@@ -119,6 +119,14 @@ of the spectrum in each band becomes an index:
 | Traube-Hering, 0.3-0.4 Hz (paced breathing) | THR | THV | parasympathetic activity |
 | First four heart harmonics | TPM | | arterial pulsatile activity |
 
+MR and MV are rms values over the whole Mayer band, not the height
+of the fundamental Mayer peak (S. V. Revenko, personal
+communication, 2026). Vasomotion is irregular and contributes
+"rosy" 1/f noise rather than sharp harmonics; the 0.03 Hz
+high-pass removes part of it, and when such noise was visible the
+group reduced the reported Mayer peak rather than letting it
+inflate the index.
+
 Two ratios, SPBR = MR/THR and SPBV = MV/THV, describe the
 sympathetic-parasympathetic balance. Each index is divided by the
 median of healthy subjects lying down, and the results are drawn
@@ -238,7 +246,17 @@ should be changed or renal denervation considered; an area below
 Q1 means over-suppression. One uncontrolled patient (160/100 mmHg)
 had S = 9.4 lying and 128.8 standing. The authors call the reading
 of the bands as sympathetic and parasympathetic "a test
-hypothesis".
+hypothesis". The healthy men of the 2025a and 2026 studies are
+different people: the two groups do not overlap (S. V. Revenko,
+personal communication, 2026), so the pelvic, lumbar and perirenal
+results are independent samples.
+
+**Pulsing mode in humans.** The active and intermediate modes
+described below in rats are not confined to the animal preparation.
+Signs of active pulsing have been seen in humans in the pelvic and
+perirenal regions, although the mode seen most often there is the
+intermediate one (S. V. Revenko, personal communication, 2026).
+TPM is therefore not a purely passive, elastic quantity.
 
 ### 3.4 Results in rats
 
@@ -268,6 +286,14 @@ Switching took about a minute. The authors explain it by membrane
 hyperpolarisation through rectifying potassium channels, which
 frees sodium and calcium channels from inactivation; the passive
 state would then be a depolarised, injured one.
+
+Revenko states this reading directly: the probe current offsets
+the depolarisation caused by the surgery, so the 2 mA recording
+shows the artery closer to its intact state rather than driven
+into an artificial one. Whether that accounts for the whole origin
+of active pulsing in rats remains open, and the group is testing
+it in human patients, where the current density at the artery is
+far lower (personal communication, 2026).
 
 Tarakanov et al. (2021) defined rheographic elasticity RE (the
 passive impedance swing per mmHg of pulse pressure) and reactivity

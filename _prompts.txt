@@ -48,12 +48,48 @@ and populate it with english versions only
 -----------------------------------
 
 Modeling in vessel_4 was done by using
-some papers which you could read, but 
+some papers which you could read, but
 not all literature.
 
 Now we have all literature.
-Look in papers_eng_md 
+Look in papers_eng_md
 
 Please read all papers and make suggestion
 how the files under vessel_4 should be updated
 
+-----------------------------------
+Here are answers from Revenko:
+
+Questions for Revenko
+
+Question 1.
+Is MR the fundamental Mayer peak only, or the whole 0.03-0.2 Hz band? With the whole band, vasomotion harmonics inflate MR.
+
+Answer 1:
+
+MR is measures at 0.03-0.2 Hz band. The vasomotions oscillation are non regular and produce “rosy” 1/f noise, which can be partially suppressed by high-pass filtering. So we rather “deflated” MR peak, when the rosy noise was evident
+
+Question 2.
+Could the human recordings contain active pulsing, given the much lower current density at the artery?
+
+Answer 2:
+
+We observed the signs of active pulsing in humans in pelvic and perirenal regions. However, most frequently we observed “intermediate” mode of pulsing.
+
+Question 3.
+Is the active mode in rats physiological, revealed when the probe current offsets surgical depolarisation, or created by the current itself?
+
+Answer 3:
+
+The probe current offsets the surgical depolarization.
+
+Can it be the origin of active pulsing in rats is still questionable
+
+We try to answer this question in human patients, where the probe current density is much lower.
+
+Question 4.
+Do the 2025a and 2026 healthy groups overlap?
+
+Answer 4:
+
+No, they do not overlap
