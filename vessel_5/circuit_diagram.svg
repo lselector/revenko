@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#222">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c8431d"/>
+    </marker>
+    <!-- resistor, 100 wide, starts at 0,0 -->
+    <path id="res" d="M0,0 H14 L20,-12 L32,12 L44,-12 L56,12 L68,-12 L80,12 L86,0 H100" fill="none"/>
+    <!-- coil, 100 wide, starts at 0,0 -->
+    <path id="coil" d="M0,0 H10 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 H100" fill="none"/>
+    <!-- small ring for the chain, 220 wide -->
+    <g id="ring" fill="none" stroke="#222" stroke-width="2">
+      <path d="M0,0 H30 M30,-25 V25 M130,-25 V25 M130,0 H220"/>
+      <use href="#res" x="30" y="-25"/>
+      <use href="#coil" x="30" y="25"/>
+      <path d="M175,0 V38 M157,38 H193 M157,48 H193 M175,48 V62 M175,102 V118 M159,118 H191 M165,124 H185 M171,130 H179"/>
+      <circle cx="175" cy="82" r="20" stroke="#c8431d" fill="#fdeee8"/>
+      <circle cx="175" cy="0" r="4" fill="#222"/>
+    </g>
+  </defs>
+  <rect width="1100" height="760" fill="#fff"/>
+
+  <text x="30" y="34" font-size="19" font-weight="bold">A. One ring of the artery</text>
+
+  <!-- longitudinal branch -->
+  <g fill="none" stroke="#222" stroke-width="2.5">
+    <path d="M90,170 H250 M250,120 V220 M510,120 V220 M510,170 H860"/>
+    <path d="M250,120 H330 M430,120 H510 M250,220 H330 M430,220 H510"/>
+    <use href="#res" x="330" y="120"/>
+    <use href="#coil" x="330" y="220"/>
+    <path d="M650,170 V250 M618,250 H682 M618,266 H682 M650,266 V330 M650,410 V450"/>
+    <path d="M622,450 H678 M632,459 H668 M642,468 H658"/>
+  </g>
+  <circle cx="90" cy="170" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="860" cy="170" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="650" cy="170" r="5"/>
+  <path d="M120,150 H210" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="165" y="138" text-anchor="middle">flow Q</text>
+  <path d="M735,150 H825" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="780" y="138" text-anchor="middle">to next ring</text>
+  <text x="90" y="200" text-anchor="middle">P in</text>
+  <text x="650" y="150" text-anchor="middle">P (blood pressure)</text>
+
+  <text x="380" y="84" text-anchor="middle"><tspan font-weight="bold">R</tspan>  hydraulic resistance</text>
+  <text x="380" y="252" text-anchor="middle"><tspan font-weight="bold">L</tspan>  inertia of the blood</text>
+  <text x="700" y="254"><tspan font-weight="bold">C</tspan>  elasticity of the wall, dV/dP</text>
+  <text x="700" y="275" font-size="14" fill="#555">(how easily it stretches, not how much it holds)</text>
+  <text x="664" y="479" font-size="14" fill="#555">tissue around the artery</text>
+
+  <!-- monostable source -->
+  <circle cx="650" cy="370" r="40" fill="#fdeee8" stroke="#c8431d" stroke-width="3"/>
+  <path d="M626,384 H638 V356 H660 V384 H674" fill="none" stroke="#c8431d" stroke-width="3"/>
+  <text x="712" y="352"><tspan font-weight="bold" fill="#c8431d">M</tspan>  monostable: the muscle</text>
+  <text x="712" y="374">adds pressure E, narrows the lumen,</text>
+  <text x="712" y="396">then lets go and returns to rest</text>
+
+  <!-- trigger -->
+  <path d="M230,170 V370 H602" fill="none" stroke="#c8431d" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#r)"/>
+  <circle cx="230" cy="170" r="5" fill="#c8431d"/>
+  <text x="250" y="352" fill="#c8431d">trigger: a jump of flow Q</text>
+  <text x="250" y="396" font-size="14" fill="#555">strength set by the involvement g (0 to 1)</text>
+
+  <line x1="30" y1="505" x2="1070" y2="505" stroke="#ddd"/>
+  <text x="30" y="540" font-size="19" font-weight="bold">B. The artery: many rings in a row</text>
+
+  <circle cx="90" cy="620" r="24" fill="#eef4fc" stroke="#2a5fa8" stroke-width="2.5"/>
+  <path d="M76,626 Q82,600 88,618 T104,624" fill="none" stroke="#2a5fa8" stroke-width="2.5"/>
+  <path d="M90,644 V700 M74,700 H106 M80,706 H100 M86,712 H94" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="90" y="585" text-anchor="middle">heart pulse</text>
+  <path d="M114,620 H150" stroke="#222" stroke-width="2"/>
+  <use href="#ring" x="150" y="620"/>
+  <use href="#ring" x="370" y="620"/>
+  <text x="325" y="708" text-anchor="middle" fill="#c8431d" font-weight="bold">M</text>
+  <text x="545" y="708" text-anchor="middle" fill="#c8431d" font-weight="bold">M</text>
+  <text x="620" y="626" text-anchor="middle" font-size="24">. . .</text>
+  <use href="#ring" x="650" y="620"/>
+  <text x="825" y="708" text-anchor="middle" fill="#c8431d" font-weight="bold">M</text>
+  <path d="M870,620 H930 V640" fill="none" stroke="#222" stroke-width="2"/>
+  <g transform="translate(930,640) rotate(90) scale(0.6,1)" stroke="#222" stroke-width="2.5"><use href="#res"/></g>
+  <path d="M914,700 H946 M920,706 H940 M926,712 H934" stroke="#222" stroke-width="2"/>
+  <text x="950" y="665">load: the rest</text>
+  <text x="950" y="685">of the artery</text>
+</svg>
