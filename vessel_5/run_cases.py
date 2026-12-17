@@ -1,12 +1,12 @@
 """
-Five cases of the vessel_5 ring model. Prints every number
+Four cases of the vessel_5 ring model. Prints every number
 quoted in vessel_5.md and draws the figures.
 
 Usage:
-  python run_cases.py > run.log          # about 2 minutes
+  python run_cases.py > run.log          # about 90 s
 
 Created: 2026-12-15
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 """
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
@@ -17,13 +17,10 @@ from scipy.optimize import brentq
 
 import figures
 from ring_model import (Params, flow_scale, line, load,
-                        monostable, parallel_pair, poiseuille,
-                        ring_elements, simulate)
+                        monostable, ring_elements, simulate)
 
 P0 = Params()
-SERIES = replace(P0, series=True)
-HUMAN = replace(P0, d=8e-3, f0=1.2)      # femoral artery
-MODES = {"passive": 0.0, "intermediate": 0.4, "active": 1.0}
+MODES = {"passive": 0.0, "intermediate": 0.45, "active": 1.0}
 N = 200                      # rings in the artery
 SITES = [0, 20, 50, 100, 150]            # ring index
 
@@ -201,7 +198,7 @@ def describe(tag, r):
 def case3():
     """Wave along 200 rings in the three modes."""
     print(f"CASE3 {N} rings of 1 mm, sites (mm): {SITES}")
-    gs = np.round(np.arange(0, 1.01, 0.1), 1)
+    gs = np.round(np.arange(0, 1.01, 0.05), 2)
     runs = dict(zip(gs, run_all([(P0, g, N) for g in gs])))
     gain = [swing(r, "P")[100] / swing(r, "P")[0]
             for r in runs.values()]
@@ -238,23 +235,6 @@ def case4():
 
 
 # --------------------------------------------------------------
-def case5():
-    """R and L in parallel against R and L in series."""
-    chains = run_all([(SERIES, g, N) for g in MODES.values()])
-    for (m, g), r in zip(MODES.items(), chains):
-        describe(f"CASE5 series {m:12s}", r)
-        one = simulate(SERIES, g)
-        print(f"CASE5 series one ring {m}: area swing "
-              f"{swing(one, 'area')[0]:.2f}%, phase "
-              f"{pulse_phase(one)[0]:.0f} deg")
-    for name, p in (("rat", P0), ("human", HUMAN)):
-        (R, L, _), (Rp, Lp) = poiseuille(p), parallel_pair(p)
-        print(f"CASE5 {name}: wL/R {2*np.pi*p.f0*L/R:.2f}, "
-              f"R_par/R {Rp/R:.2f}, L_par/L {Lp/L:.2f}")
-    figures.case5(P0, HUMAN)
-
-
-# --------------------------------------------------------------
 def check_line(r):
     """Passive chain against exact transmission-line theory."""
     x, l = np.array([20, 50, 100]), N * P0.dx
@@ -282,8 +262,8 @@ def check_volume(r):
     err = r["x"][-1].sum() - np.trapezoid(net, r["t"])
     print(f"CHECK volume error / volume moved "
           f"{abs(err)/moved:.1e}")
-    G, _, L, C = ring_elements(P0)
-    print(f"CHECK one ring: R {1/G:.3e} mmHg s/uL, L {L:.3e} "
+    R, L, C = ring_elements(P0)
+    print(f"CHECK one ring: R {R:.3e} mmHg s/uL, L {L:.3e} "
           f"mmHg s2/uL, C {C:.3e} uL/mmHg; load {load(P0):.3f} "
           f"mmHg s/uL, Q0 {flow_scale(P0):.1f} uL/s")
 
@@ -297,4 +277,3 @@ if __name__ == "__main__":
     case2()
     case3()
     case4()
-    case5()

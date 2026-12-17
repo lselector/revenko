@@ -12,9 +12,8 @@
     <path id="coil" d="M0,0 H10 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 H100" fill="none"/>
     <!-- small ring for the chain, 220 wide -->
     <g id="ring" fill="none" stroke="#222" stroke-width="2">
-      <path d="M0,0 H30 M30,-25 V25 M130,-25 V25 M130,0 H220"/>
-      <use href="#res" x="30" y="-25"/>
-      <use href="#coil" x="30" y="25"/>
+      <path d="M150,0 H220"/>
+      <g transform="scale(0.75,1)"><use href="#res"/><use href="#coil" x="100"/></g>
       <path d="M175,0 V38 M157,38 H193 M157,48 H193 M175,48 V62 M175,102 V118 M159,118 H191 M165,124 H185 M171,130 H179"/>
       <circle cx="175" cy="82" r="20" stroke="#c8431d" fill="#fdeee8"/>
       <circle cx="175" cy="0" r="4" fill="#222"/>
@@ -26,10 +25,9 @@
 
   <!-- longitudinal branch -->
   <g fill="none" stroke="#222" stroke-width="2.5">
-    <path d="M90,170 H250 M250,120 V220 M510,120 V220 M510,170 H860"/>
-    <path d="M250,120 H330 M430,120 H510 M250,220 H330 M430,220 H510"/>
-    <use href="#res" x="330" y="120"/>
-    <use href="#coil" x="330" y="220"/>
+    <path d="M90,170 H270 M370,170 H430 M530,170 H860"/>
+    <use href="#res" x="270" y="170"/>
+    <use href="#coil" x="430" y="170"/>
     <path d="M650,170 V250 M618,250 H682 M618,266 H682 M650,266 V330 M650,410 V450"/>
     <path d="M622,450 H678 M632,459 H668 M642,468 H658"/>
   </g>
@@ -43,8 +41,12 @@
   <text x="90" y="200" text-anchor="middle">P in</text>
   <text x="650" y="150" text-anchor="middle">P (blood pressure)</text>
 
-  <text x="380" y="84" text-anchor="middle"><tspan font-weight="bold">R</tspan>  hydraulic resistance</text>
-  <text x="380" y="252" text-anchor="middle"><tspan font-weight="bold">L</tspan>  inertia of the blood</text>
+  <text x="320" y="112" text-anchor="middle" font-weight="bold">R</text>
+  <text x="320" y="132" text-anchor="middle">friction of the blood</text>
+  <text x="320" y="212" text-anchor="middle" font-size="14" fill="#555">pressure drop R Q</text>
+  <text x="480" y="112" text-anchor="middle" font-weight="bold">L</text>
+  <text x="480" y="132" text-anchor="middle">inertia of the blood</text>
+  <text x="480" y="212" text-anchor="middle" font-size="14" fill="#555">pressure drop L dQ/dt</text>
   <text x="700" y="254"><tspan font-weight="bold">C</tspan>  elasticity of the wall, dV/dP</text>
   <text x="700" y="275" font-size="14" fill="#555">(how easily it stretches, not how much it holds)</text>
   <text x="664" y="479" font-size="14" fill="#555">tissue around the artery</text>

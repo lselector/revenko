@@ -8,26 +8,27 @@ timestamp: 2026-12-15T00:00:00Z
 
 # Vessel 5
 
-Each 1 mm ring has R and L in parallel along the flow, and wall
+Each 1 mm ring has R and L in series along the flow, and wall
 elasticity C in series with a muscle source M to ground. One ring gives
 the three [[Pulsing_Modes]]. A row of 200 rings carries the wave.
 
 It replaces the approach of [[Vessel_4]]: see
 [[Decision_-_No_Neural_Inputs]]. The muscle is described in
-[[Monostable_Muscle]], the open circuit question in
-[[Parallel_or_Series_RL]].
+[[Monostable_Muscle]], the choice of circuit in
+
+[[Decision_-_Series_RL]].
 
 ## What it found
 
-- The passive pulse fades to 35% in 10 cm. At involvement near 0.5 it
+- The passive pulse fades to 35% in 10 cm. At involvement near 0.53 it
   keeps its height, above that it grows.
-- The active swing is 2.1 times the passive one. Rats show about 11,
+- The active swing is 2.2 times the passive one. Rats show about 11,
   which would need a muscle peak near 380 mmHg.
 - Constriction in step with pressure is local: [[Active_Segment_Limit]].
 
 ## Gotchas
 
-- With a 30 ms flow memory (`tau_s`) the fully active chain skips beats,
+- With a 15 ms flow memory (`tau_s`) the fully active chain skips beats,
   and results then depend on when they are sampled. Check that beats
   are equal (`regular()` in `run_cases.py`) before quoting numbers.
 - Impedance is not calibrated in Ohms. The rats' passive change (0.2 of

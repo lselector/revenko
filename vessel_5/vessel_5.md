@@ -1,15 +1,16 @@
 # An electrical model of an artery with a monostable muscle
 
 Version 5 of the vessel model, December 2026. Built to the
-specification of S. V. Revenko.
+specification of S. V. Revenko. Revised on 16 December: R and L are now
+in series (Section 2.2).
 
 ![Figure 1. Electrical circuit of the artery. A: one ring. B: the
 artery as a row of rings.](circuit_diagram.svg)
 
 **Figure 1.** A: a short ring of the artery as an electrical circuit.
 Voltage stands for blood pressure and current for blood flow. The
-longitudinal branch is a resistance R in parallel with an inductance
-L. The branch to ground is the elasticity of the wall, C, in series
+longitudinal branch is a resistance R in series with an inductance L.
+The branch to ground is the elasticity of the wall, C, in series
 with the muscle, M. The muscle is a monostable: it rests until a jump
 of flow through the ring fires it, squeezes the artery once, lets go
 and returns to rest. B: many such rings in a row make an artery.
@@ -26,17 +27,17 @@ to the other.
 - **One ring gives all three modes.** With the monostable silent the
   ring widens as pressure rises. With moderate involvement it starts
   to widen and is then stopped by its own muscle, so it moves less
-  than a passive ring. With full involvement it narrows while pressure
-  is high, and the phase of its impedance flips from 180 to 6 degrees.
+  than a passive ring. With full involvement it narrows while pressure is high, and the phase of its impedance flips from 180 to
+  11 degrees.
 - **A row of rings carries a wave, and the muscle decides its fate.**
-  The passive pulse fades to 35% of its height in 10 cm. At g near 0.5
-  it keeps its height. Above that it grows.
+  The passive pulse fades to 35% of its height in 10 cm. At g near
+  0.53 it keeps its height. Above that it grows.
 - **A short active segment and a fully active artery behave
-  differently.** A segment of 0.4 to 2 cm constricts in step with
+  differently.** A segment of 0.4 to 1 cm constricts in step with
   pressure, as in the rat recordings. When the whole artery is active,
   most of it does not. Conservation of blood volume explains why.
 - **The model falls short on the size of active pulsing.** It gives a
-  swing 2.1 times the passive one. The rats show about 11 times. To
+  swing 2.2 times the passive one. The rats show about 11 times. To
   reach 11, the muscle would have to produce about 380 mmHg.
 
 There are no nerves in this model, no Mayer waves and no breathing
@@ -61,16 +62,66 @@ ring and one value of each quantity is enough.
 
 ### 2.2 R and L: the moving blood
 
-R and L sit in parallel along the ring. The flow splits between them:
+R and L stand for two different reasons why it takes pressure to move
+blood through the ring.
 
-  Q = (P_in - P) / R + I_L,  L · dI_L/dt = P_in - P
+**R is friction.** Blood is viscous. It drags on the wall and on
+itself, so even a perfectly steady flow Q costs a pressure drop R · Q.
+For a round tube of diameter d and length l,
 
-Their values come from the diameter of the artery and the known
-density and viscosity of blood. The textbook equation of motion for
-blood in a tube puts resistance and inertia in *series* (the pressure
-drop is the sum of the two). Any series pair can be replaced by a
-parallel pair that behaves identically at one chosen frequency, and we
-chose the heart rate. Section 5 shows what this choice changes.
+  R = 128 · μ · l / (π · d⁴)
+
+where μ is the viscosity. Halving the diameter makes R 16 times larger.
+
+**L is inertia.** Blood has mass. To speed it up, or to slow it down,
+something has to push, and that costs a pressure drop L · dQ/dt. When
+flow is steady this part is zero. With ρ the density and A the area of
+the lumen,
+
+  L = ρ · l / A
+
+### Why R and L are in series
+
+Take the plug of blood inside one ring and apply Newton's second law.
+Pressure pushes it from behind with a force P_in · A and from the front
+with P · A. Friction holds it back. Whatever is left accelerates it:
+
+  mass · acceleration = (P_in - P) · A - friction
+
+The mass is ρ · l · A and the velocity is Q / A. Divide everything by A:
+
+  P_in - P = R · Q + L · dQ/dt
+
+The right side has one flow, Q, in both terms. The same blood rubs and
+accelerates at the same time, so the pressure has to pay for both. In a
+circuit, one current through both elements with the voltages adding up
+is exactly what "in series" means.
+
+A loaded cart on rough ground works the same way. The push has to beat
+the friction and also get the mass moving. One cart, one speed, two
+costs.
+
+**What a parallel connection would say.** In parallel both elements
+feel the full pressure drop, and the flow splits into one part that has
+only friction and another that has only inertia. No blood behaves like
+that, and the consequences are wrong at both ends of the scale:
+
+| | Series (used here) | Parallel |
+|---|---|---|
+| Steady flow | loses pressure to friction, as in real arteries | passes through L with no loss at all |
+| Very fast changes | held back by inertia | pass through R, inertia has no effect |
+
+The first draft of this model had R and L in parallel. At any single
+frequency a parallel pair can be made to imitate a series pair, so the
+passive wave looked almost the same. To do it at the rat's heart rate,
+however, L had to be 91 times the real inertia of the blood. In series
+both elements keep their true physical values.
+
+**Which of the two matters more** depends on the size of the artery and
+on the heart rate f. The ratio of inertia to friction is 2πf · L / R. It
+is 0.11 in the rat artery used here, where friction rules. In a human
+femoral artery (8 mm, 1.2 beats per second) it is 4.6, and inertia
+rules.
 
 ### 2.3 C: elasticity, not capacity
 
@@ -105,7 +156,7 @@ with
   J = max(Q - s, 0) / (1.2 · Q₀),  F = g · h · v⁴ / (v⁴ + v_on⁴)
 
 In words: a *jump* of flow is flow above its own average over the last
-15 ms, so a steady flow never fires the muscle. A jump pushes the
+10 ms, so a steady flow never fires the muscle. A jump pushes the
 trigger v up. Once v passes its threshold it feeds itself through F,
 as sodium current does in a nerve. High v then removes the readiness
 h, as sodium channels inactivate, and everything returns to rest. The
@@ -123,10 +174,10 @@ corresponds to g = 0.
 | Diameter | 0.5 mm | estimate in Tarakanov 2021 |
 | Blood density, viscosity | 1060 kg/m³, 3.5 mPa·s | standard |
 | Elastic wave speed (sets C) | 10 m/s | assumed |
-| R, L, C of one ring | 0.0173 mmHg·s/µL, 0.00367 mmHg·s²/µL, 0.000247 µL/mmHg | computed from the rows above |
+| R, L, C of one ring | 0.0171 mmHg·s/µL, 0.0000405 mmHg·s²/µL, 0.000247 µL/mmHg | computed from the rows above |
 | Q₀, flow of a full pulse | 27 µL/s | computed |
-| Muscle pressure E_max | 160 mmHg (real peak 83 mmHg) | chosen |
-| τ_s, τ_v, τ_h, τ_e | 15, 4, 25, 10 ms | chosen |
+| Muscle pressure E_max | 160 mmHg (real peak 82 mmHg) | chosen |
+| τ_s, τ_v, τ_h, τ_e | 10, 4, 25, 10 ms | chosen |
 | k, v_on, v_off | 2, 0.5, 0.4 | chosen |
 
 The rat was used because the three modes have been recorded on a single
@@ -152,9 +203,9 @@ the lumen area upside down ("-area"), and up means constriction. The
 
 At full involvement the monostable ignores jumps below about 0.4 Q₀
 and gives nearly the same squeeze for anything larger: from 0.5 to
-2 Q₀ its height changes by 3%. The squeeze peaks 18 ms after the jump
-and is 34 ms wide at half height. After 60 ms a second squeeze reaches
-71% of the first. After one rat heartbeat (141 ms) recovery is 99%
+2 Q₀ its height changes by 4%. The squeeze peaks 18 ms after the jump
+and is 33 ms wide at half height. After 60 ms a second squeeze reaches
+72% of the first. After one rat heartbeat (141 ms) recovery is 99%
 complete.
 
 Lower involvement makes the squeeze weaker and raises the threshold.
@@ -173,13 +224,13 @@ every g.
 | Mode | g | Area swing | Relative to passive | Phase | Muscle peak |
 |---|---|---|---|---|---|
 | passive | 0 | 4.2% | 1 | 180° | 0 |
-| intermediate | 0.4 | 2.9% | 0.68 | 176° | 28 mmHg |
-| active | 1 | 9.0% | 2.14 | 6° | 83 mmHg |
+| intermediate | 0.45 | 3.1% | 0.73 | 180° | 27 mmHg |
+| active | 1 | 9.3% | 2.21 | 11° | 82 mmHg |
 
 **Passive.** The area follows pressure exactly and the loop is a
 straight line.
 
-**Intermediate.** The ring widens for 20 ms. Then the weak, late
+**Intermediate.** The ring widens for 22 ms. Then the weak, late
 squeeze stops the widening and brings the ring back to its resting
 size while pressure is still near its peak. Widening and squeezing
 partly cancel, and the swing is the smallest of the three. Revenko et
@@ -187,22 +238,22 @@ al. (2019) describe the same thing: a delayed, weak and short
 constriction, with oscillations smaller than in either of the other
 modes.
 
-**Active.** The squeeze wins. The ring is narrowest at 36 ms, just
+**Active.** The squeeze wins. The ring is narrowest at 38 ms, soon
 after the pressure peak at 30 ms.
 
 The change of mode is gradual in size and abrupt in phase. As g grows
-the swing first shrinks, reaches its minimum near 0.4 and then rises,
-while the phase flips between g = 0.5 and 0.55. In the intermediate
-mode the phase alone still reads "passive" (176°). The small swing
+the swing first shrinks, reaches its minimum at 0.45 and then rises,
+while the phase flips between g = 0.5 and 0.6. In the intermediate
+mode the phase alone still reads "passive" (180°). The small swing
 and the double wave give it away. For human recordings, where the
 intermediate mode is the one seen most often, this means phase should
 not be used on its own.
 
 ### 3.3 Two differences from the rats
 
-**The active swing is too small**, 2.1 times the passive swing against
+**The active swing is too small**, 2.2 times the passive swing against
 a median of 11 (7 to 15) in the rats. Raising the muscle pressure to a
-peak of 384 mmHg does give 11, with the area changing by 46% per beat.
+peak of 382 mmHg does give 11, with the area changing by 46% per beat.
 The required pressure does not depend on the assumed softness of the
 wall, because C scales both swings equally. It is about three times
 the mean blood pressure of the rat, which seems too much for this
@@ -211,7 +262,7 @@ softens when it contracts, or an impedance signal that contains more
 than the lumen.
 
 **The squeeze starts late.** Even in active mode the model ring widens
-for the first 17 ms. In the recordings active constriction begins at
+for the first 18 ms. In the recordings active constriction begins at
 the foot of the pulse.
 
 ## 4. Step two: the wave along many rings
@@ -227,23 +278,24 @@ same places. Bottom: pulse height along the artery, pulse height at
 
 | Pulse height, mmHg | inlet | 5 cm | 10 cm | 15 cm |
 |---|---|---|---|---|
-| passive (g = 0) | 33.6 | 19.0 | 11.8 | 8.0 |
-| intermediate (g = 0.4) | 33.7 | 23.8 | 13.7 | 7.8 |
-| active (g = 1) | 34.7 | 69.0 | 88.5 | 95.3 |
+| passive (g = 0) | 33.6 | 19.6 | 11.8 | 7.8 |
+| intermediate (g = 0.45) | 33.7 | 22.1 | 12.4 | 7.6 |
+| active (g = 1) | 34.6 | 67.1 | 85.9 | 102.3 |
 
-A nerve offers a close parallel. A weak stimulus fades along the
+A nerve behaves in a similar way. A weak stimulus fades along the
 fibre, and a strong one is renewed by sodium channels at every point.
 The passive artery is the first case. Viscosity wears the pulse down
 and nothing renews it. In the intermediate artery the rings help the
-wave for the first 10 cm or so. By then the flow jump has fallen below
+wave a little over the first centimetres. By 10 cm the flow jump has fallen below
 the threshold, the monostables go silent one after another, and from
 there on the artery is passive: the phase returns to 180°.
 
-At g = 0.5 the pulse arrives at 10 cm with 93% of its height. The
-muscle replaces almost exactly what viscosity takes. With more
-involvement the pulse grows, to 2.5 times its initial height at g = 1.
+The change is sharp. At g = 0.5 the pulse arrives at 10 cm with 72% of
+its height, at 0.55 with 115%. Somewhere near 0.53 the muscle replaces
+exactly what viscosity takes. With more involvement the pulse grows, to
+2.5 times its initial height at g = 1.
 
-That last number is a warning. A pulse of 95 mmHg has not been
+That last number is a warning. A pulse of 100 mmHg has not been
 reported in these rats. Either strongly active stretches are short, or
 real involvement along a whole artery stays near the sustaining level.
 
@@ -258,11 +310,12 @@ active segment as the segment gets longer.
 In the rat experiments the measuring current passed through only 3 to
 5 mm of the artery, and that was the part it switched to active mode.
 The same arrangement in the model gives clear active pulsing: phase
-10° and a swing of 8.8%, while the artery 2 cm upstream stays passive.
+11° and a swing of 9.2%, while the artery 2 cm upstream stays passive.
 
-Longer segments lose this. The phase is 18° for 2 cm, 48° for 5 cm and
-69° for 10 cm. In the fully active artery it is 96° to 109° between 5
-and 15 cm, neither active nor passive.
+Longer segments lose this. The phase is 25° for 1 cm, 45° for 2 cm, 74° for
+5 cm and 100° for 10 cm. In the fully active artery it stays below 45°
+only near the inlet and is 102° to 108° at the sites between 5 and
+15 cm, neither active nor passive.
 
 The reason is simple bookkeeping of blood. A ring can narrow only if
 more blood leaves it than enters. During the upstroke flow is rising,
@@ -276,53 +329,16 @@ So the rat result, constriction in step with pressure, is natural for
 a short active segment. It cannot hold everywhere along a uniformly
 active artery. This can be tested.
 
-## 5. R and L: parallel or series?
-
-![Figure 6. Parallel and series connection.](case5_parallel_series.png)
-
-**Figure 6.** Longitudinal impedance of the artery against frequency
-for the two ways of connecting R and L, made equal at the heart rate.
-
-The specification asks for R and L in parallel, and all results above
-use it. The equation of motion of blood gives them in series. The
-difference matters in two places.
-
-**Steady flow.** In the parallel circuit steady flow passes through L
-with no loss of pressure. The model therefore describes pulsations
-only, and says nothing about the slow fall of mean pressure along the
-artery. In series, R acts on steady flow too.
-
-**Fast changes.** In parallel, sharp fronts pass through R and inertia
-does not slow them. In series, inertia resists them more and more.
-
-For the rat artery this makes little difference, because it is so thin
-that viscosity dominates (inertia is 0.11 of resistance at the heart
-rate). One ring gives the same three modes to within 0.1% of swing.
-The passive wave at 10 cm is 11.8 mmHg in both circuits. The
-intermediate pulse lasts longer in series (22.1 against 13.7 mmHg at
-10 cm), and the fully active artery begins to skip beats, with pulses
-at 10 cm varying from 59 to 88 mmHg.
-
-In a human femoral artery inertia is 4.6 times the resistance, and the
-two circuits separate from the second harmonic upward. The matching
-also has a price: in the rat the parallel L has to be 91 times the
-physical inertance, and in the human artery the parallel R is 22 times
-the physical resistance. In series, both elements keep their direct
-physical meaning. We suggest settling this point before the model is
-moved to human arteries.
-
-## 6. Checks
+## 5. Checks
 
 - The passive row of rings was compared with the exact theory of a
-  transmission line. Pulse heights at 2, 5 and 10 cm agree within 0.2%
-  and phases within 0.5 degrees.
-- Blood volume is conserved to 2 parts in 100,000.
-- In the three named modes of the parallel circuit the last four beats
-  at 10 cm are equal to within 0.1 mmHg. At g = 0.9 the beats still
-  vary (69 to 79 mmHg), which is why that point sits off the curve in
-  Figure 4.
+  transmission line. Pulse heights at 2, 5 and 10 cm agree within 0.1%
+  and phases within 0.01 degrees.
+- Blood volume is conserved to 6 parts in 100 million.
+- In the three named modes the last four beats at 10 cm are equal to
+  within 0.1 mmHg.
 
-## 7. Limitations
+## 6. Limitations
 
 - **Impedance is not calibrated.** The rats' passive impedance changes
   by about 0.2 Ohm out of 1600. If all of that current ran through the
@@ -333,7 +349,7 @@ moved to human arteries.
 - The wall is linear, and R and L do not change when the lumen does.
   At a 9% change of area this is acceptable. At 46% it is not.
 - The monostable's constants were chosen, not measured. A longer flow
-  memory (30 ms) made the fully active artery skip beats, so regular
+  memory (15 ms) made the fully active artery skip beats, so regular
   beating at g = 1 is not guaranteed for other settings.
 - A contraction that peaks in 18 ms is fast for smooth muscle. The
   recordings demand this speed and the model takes it as given.
@@ -341,23 +357,22 @@ moved to human arteries.
   appears when pressure falls below about 13 mmHg, and the model does
   not explain why.
 
-## 8. Questions for S. V. Revenko
+## 7. Question for S. V. Revenko
 
-1. Should R and L stay in parallel, or was series intended? (Section 5)
-2. Was constriction in step with pressure ever seen along a long
-   stretch of artery, or only between the electrodes? The model says
-   it should weaken beyond a few centimetres. Two electrode pairs
-   several centimetres apart would decide it.
+Was constriction in step with pressure ever seen along a long stretch
+of artery, or only between the electrodes? The model says it should
+weaken beyond a centimetre or two. Two electrode pairs several
+centimetres apart would decide it.
 
-## 9. How to run
+## 8. How to run
 
 ```
 cd vessel_5
 python run_cases.py > run.log
 ```
 
-It takes about two minutes and writes `run.log`, which holds the
-numbers behind the tables and figures, and the five plots.
+It takes about a minute and a half and writes `run.log`, which holds the
+numbers behind the tables and figures, and the four plots.
 
 - `ring_model.py`: the ring, the monostable and the row of rings.
 - `run_cases.py`: the cases and their printed numbers.

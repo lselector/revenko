@@ -18,4 +18,4 @@ timestamp: 2026-12-15T00:00:00Z
 
 ## Modelling decisions
 
-- Keywords: [[Parallel_or_Series_RL]], [[Decision_-_No_Neural_Inputs]]
+- Keywords: [[Decision_-_Series_RL]], [[Decision_-_No_Neural_Inputs]]

@@ -16,7 +16,7 @@ smallest swing of the three.
 
 In humans the intermediate mode is the one seen most often (Revenko,
 personal communication, December 2026). In [[Vessel_5]] its phase still
-reads 176 degrees, so phase alone does not detect it. Swing size and
+reads 180 degrees, so phase alone does not detect it. Swing size and
 the double wave do.
 
 The mode is set by the involvement of the [[Monostable_Muscle]].

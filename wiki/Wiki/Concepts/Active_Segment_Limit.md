@@ -13,8 +13,8 @@ travels forward without changing shape, flow on the upstroke is larger
 upstream, so the ring must widen whatever its muscle does. Constriction
 on the upstroke needs a flow wave that grows along the way.
 
-In [[Vessel_5]] a 4 mm active segment has phase 10 degrees, a 10 cm one
-69, and a fully active artery about 100. The rat recordings used
+In [[Vessel_5]] a 4 mm active segment has phase 11 degrees, a 2 cm one
+45, a 10 cm one 100, and a fully active artery about 105. The rat recordings used
 electrodes 3 to 5 mm apart, so they fit the short case. Two electrode
 pairs several centimetres apart would test this. See [[Pulsing_Modes]].
 

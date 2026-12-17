@@ -14,7 +14,7 @@ channels in a nerve. [[Vessel_5]] gives it four equations: memory of
 recent flow, trigger, readiness (inactivation) and contraction.
 
 The involvement g (0 to 1) is the available share of the trigger. Zero
-corresponds to tetrodotoxin and gives passive pulsing, about 0.4 the
+corresponds to tetrodotoxin and gives passive pulsing, 0.45 the
 intermediate mode, 1 the active mode: see [[Pulsing_Modes]]. The time
 constants are chosen, not measured.
 

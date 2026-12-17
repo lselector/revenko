@@ -18,7 +18,7 @@ S. V. Revenko's electroangiology research (see
   `part_3_python_code` (`.md` and `.pdf`).
   Run: `cd vessel_4 && python run_cases.py > run.log`.
 - `vessel_5/`: new start to Revenko's specification, no nerves. An
-  artery as electrical rings (R and L in parallel, C, and a
+  artery as electrical rings (R and L in series, C, and a
   monostable muscle), then a wave along 200 rings in passive,
   intermediate and active modes. Article: `vessel_5.md` / `.pdf`.
   Run: `cd vessel_5 && python run_cases.py > run.log`.

@@ -1,5 +1,5 @@
 """
-Figures for the five vessel_5 cases (plotting only; all
+Figures for the four vessel_5 cases (plotting only; all
 numbers come from run_cases.py).
 
 Usage:
@@ -7,9 +7,8 @@ Usage:
   figures.case2(runs, gs, ratio, phase)  # from run_cases.py
 
 Created: 2026-12-15
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 """
-from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -17,7 +16,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from ring_model import Params, z_long
+from ring_model import Params
 
 OUT = Path(__file__).parent
 P0 = Params()
@@ -123,7 +122,7 @@ def sweep(ax, gs, y, ref=1):
     ax.plot(gs, y, color=GREY, lw=2)
     if ref is not None:
         ax.axhline(ref, color=GREY, ls=":")
-    for (mode, c), g in zip(MODE.items(), (0, .4, 1)):
+    for (mode, c), g in zip(MODE.items(), (0, .45, 1)):
         ax.plot(g, np.interp(g, gs, y), "o", ms=9, color=c,
                 label=mode, clip_on=False, zorder=3)
 
@@ -141,7 +140,7 @@ def case3(runs, size, phase, gs, gain):
                           label=lab)
             ax[1, j].plot(t, -r["area"][s, k], color=c, lw=2,
                           label=lab)
-        ax[0, j].set_ylim(-20, 90)
+        ax[0, j].set_ylim(-30, 90)
         ax[1, j].set_ylim(-6, 8)
         finish(ax[0, j], "BP, mmHg", mode)
         finish(ax[1, j], "-area, % (up = constriction)", None,
@@ -176,22 +175,3 @@ def case4(short, mid, lengths, out):
     phase_axis(ax[1], "Middle of the active segment",
                "length of the segment, cm")
     save(fig, "case4_segment.png")
-
-
-# --------------------------------------------------------------
-def case5(rat, human):
-    """Longitudinal impedance, parallel and series."""
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
-    names = ("rat femoral, 0.5 mm", "human femoral, 8 mm")
-    for a, p, name in zip(ax, (rat, human), names):
-        f = np.linspace(0, 8, 200)[1:] * p.f0
-        ref = abs(z_long(p.f0, p))
-        for ser, c in ((False, "#257de0"), (True, "#f47230")):
-            z = abs(z_long(f, replace(p, series=ser))) / ref
-            a.plot(f / p.f0, z, color=c, lw=2, label="R, L in "
-                   + ("series" if ser else "parallel"))
-        a.axvline(1, color=GREY, ls=":")
-        a.set_ylim(0)
-        finish(a, "|impedance| / value at heart rate", name,
-               "frequency / heart rate")
-    save(fig, "case5_parallel_series.png")
