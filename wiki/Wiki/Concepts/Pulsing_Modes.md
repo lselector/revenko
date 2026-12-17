@@ -21,6 +21,11 @@ the double wave do.
 
 The mode is set by the involvement of the [[Monostable_Muscle]].
 
+In [[Vessel_6]] blood pressure sets the mode through the
+[[Negative_Capacitance]], in the order seen during blood loss: passive,
+intermediate, active as pressure falls. The phase of its intermediate
+mode is 144 degrees.
+
 ## Sources
 
 - `papers_eng_md/` (Revenko 2018 and 2019, Tarakanov 2021)

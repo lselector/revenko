@@ -18,6 +18,8 @@ It replaces the approach of [[Vessel_4]]: see
 
 [[Decision_-_Series_RL]].
 
+Superseded by [[Vessel_6]], where the muscle is a negative capacitance.
+
 ## What it found
 
 - The passive pulse fades to 35% in 10 cm. At involvement near 0.53 it

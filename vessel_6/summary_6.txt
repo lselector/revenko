@@ -1,0 +1,110 @@
+VESSEL 6: CHANGES, STATUS AND QUESTIONS
+17 December 2026
+
+A short companion to the full article, vessel_6.pdf.
+Section numbers below refer to that article.
+
+
+WHAT CHANGED FROM VERSION 5
+
+- R and L stay in series, with the same values.
+
+- The muscle used to be a source of pressure in series with the wall.
+  It is now a negative capacitance, NC, in parallel with the ordinary
+  capacitance C. This is Sergei Revenko's proposal.
+
+- NC follows equations of the sodium-channel type. A jump of flow
+  (current) opens it. High pressure (voltage) inactivates it.
+
+- NC is a true monostable. Below a threshold it hardly reacts. Above
+  it, at low pressure, the response is always the same and lasts about
+  40 ms, however long the jump was.
+
+- Two properties were added because the equations need them. NC lags
+  behind pressure by 3 ms, and it saturates at 50 mmHg above diastolic
+  pressure. Without the lag, a long active artery has no stable
+  solution (Section 2.3).
+
+
+WHAT THE MODEL SHOWS
+
+- Pressure selects the mode. As pressure falls, the same ring goes from
+  passive to intermediate to active. Rats show this order during blood
+  loss. The intermediate mode appears where |NC| is close to C.
+
+- Surgical depolarization becomes a number. In the model it is a shift
+  of the inactivation curve of NC by about 70 mmHg to lower pressures.
+  The curve of the dissected artery was fitted to the 13 mmHg threshold
+  seen in rats, and the intact artery was assumed to be in intermediate
+  mode. The 70 mmHg is therefore an estimate, not a test of the model.
+
+- The intermediate artery sustains the pulse. It drops from 34 to about
+  23 mmHg over the first centimetres and then keeps its height. The
+  passive pulse fades to 8 mmHg by 15 cm.
+
+- A short active segment works as in the rat experiments. A 4 mm
+  segment constricts in step with pressure while the artery upstream
+  stays passive.
+
+
+WHAT DOES NOT FIT
+
+- Active swing. It is 2.1 times the passive one. Rats show about 11
+  under probe current. To reach 11, the muscle would have to produce
+  about 420 mmHg.
+
+- Rigidity. The ring in intermediate mode keeps 63% of its passive
+  swing, so it is only partly rigid. NC opens about 15 ms after the
+  beat begins and closes too early.
+
+- Long active arteries. A fully active artery amplifies the pulse to
+  almost 200 mmHg, which is not realistic.
+
+- Weak pulses. At a diastolic pressure of 10 mmHg the model needs a
+  pulse of 19 mmHg to open NC. The bled rat in the 2023 paper had about
+  5 to 6. A trigger that reads the flow jump relative to the resting
+  flow solves this. It was tested but is not the default.
+
+
+STATUS
+
+- Done: one ring in three modes, and the wave along 200 rings.
+- Passed: numerical checks (theory, blood volume, finer rings).
+- Constants of NC: one is fitted to rat data, the rest are chosen.
+- Trigger relative to resting flow: tested on one ring only.
+- Open: the active swing of 11, and full rigidity.
+
+
+QUESTIONS FOR SERGEI REVENKO
+
+1. Is NC near zero before the flow jump, or already close to C?
+   This matters most. We assumed it is near zero, and that pressure
+   sets how much of it can open. An NC that is always partly open would
+   make the intermediate artery much stiffer.
+
+2. Does the trigger compare the flow jump with the current flow?
+   The blood-loss recordings suggest that it does.
+
+3. At what blood pressure does the mode switch when the probe current
+   is on? The model predicts that the current moves this threshold. A
+   curve of threshold pressure against current would measure surgical
+   depolarization directly.
+
+
+REPLIES TO POINTS IN THE LETTER
+
+- Who coined "surgical depolarization"? We do not know. Web searches
+  found no paper that uses it as a term, and the AI that suggested it
+  may have made it up. Older names for the electrical effect are
+  "injury potential" and "demarcation potential".
+
+- The silent stethoscope does not prove that the artery is rigid. An
+  open artery with smooth flow is silent whether its wall moves or not.
+  Ultrasound shows the human femoral artery changing its diameter by
+  about 3.5% per beat (Benetos et al., 1993). We have seen this number
+  only in search excerpts and should check it in the paper before
+  publishing.
+
+- Pressure along the arterial tree. Mean pressure falls by only a few
+  mmHg between the aorta and the wrist. If the aorta is passive and the
+  radial artery active, the difference must come mostly from the wall.

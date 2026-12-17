@@ -18,6 +18,9 @@ In [[Vessel_5]] a 4 mm active segment has phase 11 degrees, a 2 cm one
 electrodes 3 to 5 mm apart, so they fit the short case. Two electrode
 pairs several centimetres apart would test this. See [[Pulsing_Modes]].
 
+In [[Vessel_6]] the limit is looser: phases stay at 18 to 32 degrees up
+to 5 cm and reach 67 at 10 cm.
+
 ## Sources
 
 - `vessel_5/vessel_5.md`, section 4.2

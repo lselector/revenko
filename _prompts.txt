@@ -117,3 +117,35 @@ Revenko wrote:
 Сильное включение будем давать типичный активный режим пульсации, а умеренное включение — промежуточный режим. Молчание моностабля ведет к пассивному режиму. 
 
 ---------------------------------
+
+Please rewrite summary.md as 
+summary_6.txt
+
+Then create a python script to send email to Sergei Revenko <s_revenko@mail.ru>
+and CC it to lev.selector@gmail.com
+
+See how it is done for example in this script:
+
+/Users/levselector/docs/___YouTube_videos_seminar/text9_3_sonya_email.py
+
+The subject should should tell him that this is the latest version of the model (vessel_6)
+
+The text of the body of the email should start something like this:
+
+Hello Sereja,
+
+Here is the latest version vessel_6/ (see attached zip and PDF files)
+
+Then put the text of summary in the body of email.
+
+End with my signature:
+
+Warm Regards
+Lev Selector, Ph.D.
+
+Then add two attachments:
+First - the zip of the whole directory 
+vessel_6 as one zip file vessel_6.zip
+
+Second - attach vessel_6.pdf
+

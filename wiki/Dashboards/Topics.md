@@ -10,11 +10,12 @@ timestamp: 2026-12-15T00:00:00Z
 
 ## Models
 
-- Keywords: [[Vessel_5]], [[Vessel_4]], ring, circuit, chain
+- Keywords: [[Vessel_6]], [[Vessel_5]], [[Vessel_4]], ring, circuit, chain
 
 ## Arterial pulsation
 
-- Keywords: [[Pulsing_Modes]], [[Monostable_Muscle]], [[Active_Segment_Limit]], phase, impedance
+- Keywords: [[Pulsing_Modes]], [[Negative_Capacitance]],
+  [[Surgical_Depolarization]], [[Monostable_Muscle]], [[Active_Segment_Limit]], phase, impedance
 
 ## Modelling decisions
 

@@ -18,6 +18,9 @@ corresponds to tetrodotoxin and gives passive pulsing, 0.45 the
 intermediate mode, 1 the active mode: see [[Pulsing_Modes]]. The time
 constants are chosen, not measured.
 
+In [[Vessel_6]] the element became a [[Negative_Capacitance]] and
+pressure took over the role of g.
+
 ## Sources
 
 - `vessel_5/ring_model.py`, function `monostable`

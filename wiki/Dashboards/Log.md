@@ -10,3 +10,7 @@ What changed in the wiki, oldest first.
 ## 2026-12-16
 
 - R and L changed from parallel to series: [[Decision_-_Series_RL]], [[Vessel_5]] and its numbers updated
+
+## 2026-12-17
+
+- Added [[Vessel_6]], [[Negative_Capacitance]], [[Surgical_Depolarization]]; linked from [[Vessel_5]], [[Monostable_Muscle]], [[Pulsing_Modes]], [[Active_Segment_Limit]]

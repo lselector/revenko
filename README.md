@@ -22,6 +22,14 @@ S. V. Revenko's electroangiology research (see
   monostable muscle), then a wave along 200 rings in passive,
   intermediate and active modes. Article: `vessel_5.md` / `.pdf`.
   Run: `cd vessel_5 && python run_cases.py > run.log`.
+- `vessel_6/`: the muscle becomes a negative capacitance NC in
+  parallel with C (Revenko's idea), gated like a sodium channel: flow
+  opens it, pressure inactivates it. Blood pressure now selects the
+  mode. Article: `vessel_6.md` / `.pdf`.
+  Changes, status and open questions: `summary_6.txt`.
+  Email it to Revenko: `python send_vessel_6.py --send` (without
+  `--send` it only shows a preview).
+  Run: `cd vessel_6 && python run_cases.py > run.log`.
 - `wiki/`: project knowledge base (decisions, concepts, findings).
 - `papers_orig/`: the group's papers as received (Russian and
   English). `papers_eng/`: one English PDF per paper.
