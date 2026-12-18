@@ -13,6 +13,8 @@ a [[Negative_Capacitance]] in parallel with C. The three
 [[Pulsing_Modes]] follow from the size of NC against C, and blood
 pressure selects the mode through one parameter, `P_half`.
 
+Rewritten as formulas, with the same results, in [[Vessel_7]].
+
 ## What it found
 
 - Diastolic pressure and `P_half` matter only through their difference.

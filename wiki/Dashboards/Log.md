@@ -14,3 +14,8 @@ What changed in the wiki, oldest first.
 ## 2026-12-17
 
 - Added [[Vessel_6]], [[Negative_Capacitance]], [[Surgical_Depolarization]]; linked from [[Vessel_5]], [[Monostable_Muscle]], [[Pulsing_Modes]], [[Active_Segment_Limit]]
+
+## 2026-12-18
+
+- Added [[Vessel_7]]; [[Negative_Capacitance]] gains the Miller explanation and the telegraph equation; linked from [[Vessel_6]]
+- [[Vessel_7]]: gates fitted to the rat recordings of a 4 mm segment (fit.py); relative flow trigger; slow vessel time constants

@@ -27,9 +27,21 @@ S. V. Revenko's electroangiology research (see
   opens it, pressure inactivates it. Blood pressure now selects the
   mode. Article: `vessel_6.md` / `.pdf`.
   Changes, status and open questions: `summary_6.txt`.
-  Email it to Revenko: `python send_vessel_6.py --send` (without
-  `--send` it only shows a preview).
   Run: `cd vessel_6 && python run_cases.py > run.log`.
+- `vessel_7/`: vessel_6 written out as formulas in Hodgkin-Huxley
+  form, with the gates fitted to the rat recordings. Explains how the
+  muscle makes a negative capacitance (a pressure source with gain G
+  in series with C equals C in parallel with NC = -GC, the Miller
+  effect) and the telegraph equation with C(1 - G). Gates: G =
+  G_max m^n h, flow jump read relative to resting flow, slow vessel
+  time constants (5, 170, 15 ms). Article: `vessel_7.md` / `.pdf`.
+  Changes, status and open questions: `summary_7.txt`.
+  Run: `cd vessel_7 && python run_cases.py > run.log` (15 min);
+  refit: `python fit.py 1 > fit.log` (1 h).
+- `send_vessel.py`: email a model to Revenko, e.g.
+  `python send_vessel.py vessel_7 --send` (without `--send` it only
+  shows a preview). Zips the directory and puts `summary_N.txt` in
+  the body, `vessel_N.pdf` as the second attachment.
 - `wiki/`: project knowledge base (decisions, concepts, findings).
 - `papers_orig/`: the group's papers as received (Russian and
   English). `papers_eng/`: one English PDF per paper.

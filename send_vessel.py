@@ -1,18 +1,18 @@
 """
-Email the vessel_6 model to Sergei Revenko, CC Lev Selector.
+Email a vessel_N model to Sergei Revenko, CC Lev Selector.
 
-The body is a greeting, vessel_6/summary_6.txt and the
-signature. Attachments: vessel_6.zip (the whole directory,
-zipped in memory) and vessel_6.pdf.
+The body is a greeting, vessel_N/summary_N.txt and the
+signature. Attachments: vessel_N.zip (the whole directory,
+zipped in memory) and vessel_N/vessel_N.pdf.
 The Gmail app password is read from ~/.gpass.txt.
 
 Usage:
-  python send_vessel_6.py           # preview, sends nothing
-  python send_vessel_6.py --send    # send the email
-  python send_vessel_6.py --help    # show this help
+  python send_vessel.py vessel_7          # preview only
+  python send_vessel.py vessel_7 --send   # send the email
+  python send_vessel.py --help            # show this help
 
 Created: 2026-12-17
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 """
 import argparse
 import io
@@ -21,15 +21,16 @@ import zipfile
 from email.message import EmailMessage
 from pathlib import Path
 
-MODEL = Path(__file__).resolve().parent / "vessel_6"
+ROOT = Path(__file__).resolve().parent
 USER = "lev.selector@gmail.com"
 EMAIL_TO = "Sergei Revenko <s_revenko@mail.ru>"
 EMAIL_CC = "lev.selector@gmail.com"
-SUBJECT = "Latest version of the artery model (vessel_6)"
+SUBJECT = "Latest version of the artery model ({name})"
 
 BODY = """Hello Sereja,
 
-Here is the latest version vessel_6/ (see attached zip and PDF files)
+Here is the latest version {name}/ \
+(see attached zip and PDF files)
 
 {summary}
 
@@ -39,33 +40,46 @@ Lev Selector, Ph.D.
 
 
 # --------------------------------------------------------------
-def zip_model():
-    """The vessel_6 directory as zip bytes, without caches."""
+def zip_model(model):
+    """The model directory as zip bytes, without caches."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(MODEL.rglob("*")):
+        for f in sorted(model.rglob("*")):
             skip = ("__pycache__" in f.parts
                     or f.name == ".DS_Store")
             if f.is_file() and not skip:
-                z.write(f, f.relative_to(MODEL.parent))
+                z.write(f, f.relative_to(model.parent))
     return buf.getvalue()
 
 
 # --------------------------------------------------------------
-def make_message():
+def model_files(name):
+    """Directory, summary and PDF of vessel_N, all present."""
+    model = ROOT / name
+    n = name.rsplit("_", 1)[-1]
+    files = (model, model / f"summary_{n}.txt",
+             model / f"{name}.pdf")
+    for f in files:
+        if not f.exists():
+            raise SystemExit(f"Missing: {f}")
+    return files
+
+
+# --------------------------------------------------------------
+def make_message(name):
     """Build the email with its body and two attachments."""
-    summary = (MODEL / "summary_6.txt").read_text("utf-8")
+    model, summary, pdf = model_files(name)
+    text = summary.read_text("utf-8").strip()
     msg = EmailMessage()
     msg["From"] = USER
     msg["To"] = EMAIL_TO
     msg["Cc"] = EMAIL_CC
-    msg["Subject"] = SUBJECT
-    msg.set_content(BODY.format(summary=summary.strip()))
-    msg.add_attachment(zip_model(), maintype="application",
-                       subtype="zip", filename="vessel_6.zip")
-    msg.add_attachment((MODEL / "vessel_6.pdf").read_bytes(),
-                       maintype="application", subtype="pdf",
-                       filename="vessel_6.pdf")
+    msg["Subject"] = SUBJECT.format(name=name)
+    msg.set_content(BODY.format(name=name, summary=text))
+    msg.add_attachment(zip_model(model), maintype="application",
+                       subtype="zip", filename=f"{name}.zip")
+    msg.add_attachment(pdf.read_bytes(), maintype="application",
+                       subtype="pdf", filename=pdf.name)
     return msg
 
 
@@ -77,7 +91,8 @@ def preview(msg):
     print("\n" + msg.get_body().get_content())
     for part in msg.iter_attachments():
         size = len(part.get_content()) / 1e6
-        print(f"Attachment: {part.get_filename()}, {size:.1f} MB")
+        print(f"Attachment: {part.get_filename()}, "
+              f"{size:.1f} MB")
 
 
 # --------------------------------------------------------------
@@ -96,6 +111,8 @@ def parse_args():
     parser = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("model", help="model directory, "
+                        "e.g. vessel_7")
     parser.add_argument("--send", action="store_true",
                         help="send the email (default: preview)")
     return parser.parse_args()
@@ -104,7 +121,7 @@ def parse_args():
 # --------------------------------------------------------------
 if __name__ == "__main__":
     args = parse_args()
-    message = make_message()
+    message = make_message(args.model.rstrip("/"))
     preview(message)
     if args.send:
         send(message)

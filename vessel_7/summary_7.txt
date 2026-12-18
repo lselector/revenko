@@ -1,0 +1,123 @@
+VESSEL 7: CHANGES, STATUS AND QUESTIONS
+18 December 2026
+
+A short companion to the full article, vessel_7.pdf.
+Section numbers below refer to that article.
+
+
+WHAT WAS DONE
+
+- The whole model is written down as formulas, in the way Hodgkin and
+  Huxley wrote down the nerve membrane (Section 3).
+
+- The article explains what a negative capacitance is and how the
+  muscle can produce one (Section 2).
+
+- The gates of NC were fitted to the rat recordings (Section 4).
+
+
+WHAT CHANGED FROM VERSION 6
+
+- How NC works. The muscle squeezes the wall with a pressure Pm that
+  follows the blood pressure P with a gain G. The ring then holds
+  C(1 - G)P, which is C in parallel with NC = -GC. Electrical engineers
+  call this the Miller effect; it is how negative capacitances are
+  built from amplifiers. The muscle is the amplifier and its metabolism
+  is the power supply. Version 5 (a pressure source in series with the
+  wall) and version 6 (NC in parallel with it) turn out to be the same
+  circuit drawn two ways.
+
+- New formulas. With NC the pulse wave obeys a telegraph equation with
+  capacitance C(1 - G). Near G = 1 the wave loses less height. Above
+  G = 1 the equation has no stable solution unless the muscle lags
+  behind pressure (Section 2.5).
+
+- Gates. G = G_max * m^n * h, where m is activation and h is
+  inactivation. The exponent n was left free. The fits for m, m^2 and
+  m^3 gave almost the same cost on a single ring (4.6, 4.8, 5.0), so
+  the simplest, m, is used.
+
+- Trigger. Activation now reads the jump of flow relative to the
+  resting flow, which falls with blood pressure. This lets a bled
+  artery fire with a pulse of only 6 mmHg. In version 6 this was tested
+  but not used.
+
+- Slow time constants. Activation 5 ms, inactivation 170 ms, muscle
+  lag 15 ms. That is 10 to 100 times slower than in a nerve. Version 6
+  used 3, 50 and 3 ms.
+
+- Fitted constants. Version 6 tied only one constant to a measurement.
+  Version 7 fits six: G_max = 23.5, J_half = 0.365, the three time
+  constants, and P_half of the dissected artery (39 mmHg).
+
+
+HOW THE FIT WAS DONE
+
+- Targets came from the 2018 to 2023 papers: the size of the active
+  swing, its timing, the intermediate mode, and the blood-loss
+  threshold.
+
+- The model copies the experiment: a 4 mm segment inside a 4 cm
+  passive artery. A first fit on a single ring driven directly by the
+  heart gave values that left the 4 mm segment passive, so the fit was
+  redone on the segment.
+
+
+WHAT THE MODEL SHOWS
+
+  Target                           Rats                   Model
+  active / passive swing           11 (7 to 15)           9.7
+  active phase                     near 0 deg             40 deg (missed)
+  narrowest point                  near BP peak (30 ms)   43 ms
+  electrical impulse / NC open     about 50 ms            60 ms
+  intermediate swing               below passive          0.49 of passive
+  blood loss: switch to active     13 (8 to 15) mmHg      20 to 25 mmHg (missed)
+
+- Activation stopped at its lower limit of 5 ms. A slower activation
+  cannot constrict the artery during a pressure upstroke of 30 ms.
+
+- With |NC| = G * C, active and passive swings grow together. This is
+  the arterial Frank-Starling relation found by Tarakanov et al.
+  (2021).
+
+- A long artery cannot be active everywhere. With the fitted gain (G up
+  to about 14), a 20 cm artery in intermediate or active state
+  amplifies the pulse to hundreds of mmHg, and the beats alternate
+  between large and small. Only short active stretches behave sensibly,
+  as in the 4 mm used in the experiments.
+
+- The active swing is 33% of the lumen area, against about 0.4%
+  estimated from impedance. Only the ratio of active to passive swing
+  was fitted, not the absolute size.
+
+
+STATUS
+
+- Done: formulas, explanation of NC, fit of the gates, one segment in
+  three modes, the wave along 200 rings.
+- Passed: numerical checks (transmission-line theory, blood volume,
+  finer rings). Before the fit, version 7 reproduced the numbers of
+  version 6, so the rewrite of the equations is exact.
+- Missed: the active phase (40 deg instead of near 0) and the
+  blood-loss threshold (20 to 25 mmHg instead of 13).
+- Not finished: the fits with m^2 and m^3 on the 4 mm segment. Each
+  takes about an hour.
+
+
+QUESTIONS FOR SERGEI REVENKO
+
+1. Is an activation of 5 ms and a muscle lag of 15 ms acceptable for
+   the smooth muscle of a rat femoral artery? The fit cannot work with
+   slower values.
+
+2. Is a long artery ever active along its whole length, or only in
+   short stretches? The model allows only the second.
+
+3. What was the pulse pressure at the moment of the switch in the
+   blood-loss experiments? The model assumed 6 mmHg. A measured curve
+   of pulse against diastolic pressure would sharpen the test of the
+   threshold.
+
+4. Is the self-excitation of the muscle (the term k * m * h)
+   acceptable, or should the muscle membrane get its own voltage
+   equation?

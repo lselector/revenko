@@ -102,23 +102,23 @@ but all generated content should be only in English.
 
 Revenko wrote:
 
-Лео, модель должна быть свободна от нервных влияний, так что никаких майеровских волн и  никаких дыхательных волн. 
+Лео, модель должна быть свободна от нервных влияний, так что никаких майеровских волн и  никаких дыхательных волн.
 Шаг первый — это модель короткого отрезка (кольца) артерии. Короткий по сравнению с длиной волны в артерии при пассивном движении волны по ней.
 Я еще не погрузился в твои файлы, но что хочу видеть — электрическую модель сегмента (кольца) артерии. Этот электрический сегмент должен состоять из продольного сопротивления с параллельной индуктивностью. Электрической сопротивление — это аналог гидравлического сопротивления участка артерии. Индуктивность  — аналог инерции движущейся крови. Электрический ток — аналог гидравлического потока.
 С емкостью сложнее. Это аналог эластичности сосуда, а не его вместимость.
 Для пассивной артерии этих элементов достаточно. Для активной артерии надо добавить мышечный элемент, способный изменить диаметр артерии.
 Его следует описать отдельным набором уравнений. Это триггер (подобный натриевым каналам — это ведь тоже триггер, а точнее моностабль). Назовем мышечный элемент «моностабль». Он находится в покое до тех пор, пока скачек потока не включит его — и тогда он сожмет артерию и снова разожмет ее.
- 
-Вот все элементы колечка артерии. 
-Наша статья должна начинаться с рисунка электрической схемы артерии с моностаблем.
- 
-Следующий шаг — как у Ходжкина, получить движение волны по многим колечкам, причем с разным вовлечением моностабля (слабым или сильным). 
 
-Сильное включение будем давать типичный активный режим пульсации, а умеренное включение — промежуточный режим. Молчание моностабля ведет к пассивному режиму. 
+Вот все элементы колечка артерии.
+Наша статья должна начинаться с рисунка электрической схемы артерии с моностаблем.
+
+Следующий шаг — как у Ходжкина, получить движение волны по многим колечкам, причем с разным вовлечением моностабля (слабым или сильным).
+
+Сильное включение будем давать типичный активный режим пульсации, а умеренное включение — промежуточный режим. Молчание моностабля ведет к пассивному режиму.
 
 ---------------------------------
 
-Please rewrite summary.md as 
+Please rewrite summary.md as
 summary_6.txt
 
 Then create a python script to send email to Sergei Revenko <s_revenko@mail.ru>
@@ -144,8 +144,28 @@ Warm Regards
 Lev Selector, Ph.D.
 
 Then add two attachments:
-First - the zip of the whole directory 
+First - the zip of the whole directory
 vessel_6 as one zip file vessel_6.zip
 
 Second - attach vessel_6.pdf
 
+---------------------------------
+Please create new directory vessel_7 and put there rthe updated model as following.
+Please explain how negative capacitance works. We need an analytical representation as formulas in the description of the model. It could be analogous to how  hodgkin-huxley model for nerves works.
+The model must have both activation and inactivation mechanisms
+
+Please also change script "send_vessel_6.py" into "send_vessel.py" - and it should accept the directory (vessel_6 or vessel_7, ...) as a parameter. It should be creating the corresponding zip file automatically
+
+---------------------------------
+
+The activation and inactivation doesn't have to follow the hodgkin-huxley model exactly. For example, m^3*h can be m^2 , or something else.
+
+Also the times for activation and inactivation for blood vessels will be much slower than that for the nerves
+
+Please fit the model to fit experimental data
+
+
+
+Please  change script "send_vessel_6.py" into "send_vessel.py" - and it should accept the directory (vessel_6 or vessel_7, ...) as a parameter. It should be creating the corresponding zip file automatically,
+and use the corresponding summary file
+(for example, summary_7.txt) in the body of the message.
