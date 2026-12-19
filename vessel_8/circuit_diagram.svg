@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1130" viewBox="0 0 1100 1130" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#222">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c8431d"/>
+    </marker>
+    <!-- resistor, 100 wide, starts at 0,0 -->
+    <path id="res" d="M0,0 H14 L20,-12 L32,12 L44,-12 L56,12 L68,-12 L80,12 L86,0 H100" fill="none"/>
+    <!-- coil, 100 wide, starts at 0,0 -->
+    <path id="coil" d="M0,0 H10 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 a10,12 0 0 1 20,0 H100" fill="none"/>
+    <!-- small ring for the chain, 220 wide -->
+    <g id="ring" fill="none" stroke="#222" stroke-width="2">
+      <path d="M150,0 H220"/>
+      <g transform="scale(0.75,1)"><use href="#res"/><use href="#coil" x="100"/></g>
+      <path d="M175,0 V26 M157,26 H193 M157,26 V50 M145,50 H169 M145,58 H169 M157,58 V90 H193 V58 M175,90 V118 M159,118 H191 M165,124 H185 M171,130 H179"/>
+      <path d="M193,26 V50 M181,50 H205 M181,58 H205 M193,58 V90" stroke="#c8431d" stroke-width="3"/>
+      <circle cx="175" cy="0" r="4" fill="#222"/>
+    </g>
+  </defs>
+  <rect width="1100" height="1130" fill="#fff"/>
+
+  <text x="30" y="34" font-size="19" font-weight="bold">A. One ring of the artery</text>
+
+  <!-- longitudinal branch -->
+  <g fill="none" stroke="#222" stroke-width="2.5">
+    <path d="M60,170 H170 M270,170 H300 M400,170 H890"/>
+    <use href="#res" x="170" y="170"/>
+    <use href="#coil" x="300" y="170"/>
+    <path d="M530,170 V290 M498,290 H562 M498,306 H562 M530,306 V430 H730 M630,430 V450"/>
+    <path d="M602,450 H658 M612,459 H648 M622,468 H638"/>
+  </g>
+  <circle cx="60" cy="170" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="890" cy="170" r="5" fill="#fff" stroke="#222" stroke-width="2"/>
+  <circle cx="530" cy="170" r="5"/>
+  <circle cx="730" cy="170" r="5"/>
+  <path d="M72,150 H150" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="111" y="138" text-anchor="middle">flow Q</text>
+  <path d="M790,150 H870" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="830" y="138" text-anchor="middle">to next ring</text>
+  <text x="60" y="200" text-anchor="middle">P in</text>
+  <text x="630" y="150" text-anchor="middle">P (blood pressure)</text>
+  <text x="220" y="112" text-anchor="middle" font-weight="bold">R</text>
+  <text x="220" y="132" text-anchor="middle">friction</text>
+  <text x="220" y="212" text-anchor="middle" font-size="14" fill="#555">drop R Q</text>
+  <text x="350" y="112" text-anchor="middle" font-weight="bold">L</text>
+  <text x="350" y="132" text-anchor="middle">inertia</text>
+  <text x="350" y="212" text-anchor="middle" font-size="14" fill="#555">drop L dQ/dt</text>
+  <text x="486" y="296" text-anchor="end" font-weight="bold">C</text>
+  <text x="486" y="318" text-anchor="end">elastic wall: widens</text>
+  <text x="486" y="338" text-anchor="end">as pressure rises</text>
+  <text x="674" y="466" font-size="14" fill="#555">tissue around the artery</text>
+
+  <!-- negative capacitance -->
+  <path d="M730,170 V290 M698,290 H762 M698,306 H762 M730,306 V430" fill="none" stroke="#c8431d" stroke-width="4"/>
+  <path d="M692,334 L768,262" stroke="#c8431d" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="790" y="296" fill="#c8431d"><tspan font-weight="bold">NC</tspan>  negative capacitance: the muscle</text>
+  <text x="790" y="318">narrows as pressure rises</text>
+  <text x="790" y="352">|NC| = G C,  G = Gmax m h</text>
+  <text x="790" y="378" font-size="14" fill="#555">m: reads only the flow Q (current)</text>
+  <text x="790" y="398" font-size="14" fill="#555">h: reads only the pressure P (voltage);</text>
+  <text x="790" y="418" font-size="14" fill="#555">h switches the active mode on and off</text>
+
+  <line x1="30" y1="505" x2="1070" y2="505" stroke="#ddd"/>
+  <text x="30" y="540" font-size="19" font-weight="bold">B. The artery: many rings in a row</text>
+
+  <circle cx="90" cy="620" r="24" fill="#eef4fc" stroke="#2a5fa8" stroke-width="2.5"/>
+  <path d="M76,626 Q82,600 88,618 T104,624" fill="none" stroke="#2a5fa8" stroke-width="2.5"/>
+  <path d="M90,644 V700 M74,700 H106 M80,706 H100 M86,712 H94" fill="none" stroke="#222" stroke-width="2"/>
+  <text x="90" y="585" text-anchor="middle">heart pulse</text>
+  <path d="M114,620 H150" stroke="#222" stroke-width="2"/>
+  <use href="#ring" x="150" y="620"/>
+  <use href="#ring" x="370" y="620"/>
+  <text x="361" y="668" fill="#c8431d" font-weight="bold" font-size="14">NC</text>
+  <text x="581" y="668" fill="#c8431d" font-weight="bold" font-size="14">NC</text>
+  <text x="620" y="626" text-anchor="middle" font-size="24">. . .</text>
+  <use href="#ring" x="650" y="620"/>
+  <text x="861" y="668" fill="#c8431d" font-weight="bold" font-size="14">NC</text>
+  <path d="M870,620 H930 V640" fill="none" stroke="#222" stroke-width="2"/>
+  <g transform="translate(930,640) rotate(90) scale(0.6,1)" stroke="#222" stroke-width="2.5"><use href="#res"/></g>
+  <path d="M914,700 H946 M920,706 H940 M926,712 H934" stroke="#222" stroke-width="2"/>
+  <text x="950" y="665">load: the rest</text>
+  <text x="950" y="685">of the artery</text>
+
+  <line x1="30" y1="750" x2="1070" y2="750" stroke="#ddd"/>
+  <text x="30" y="785" font-size="19" font-weight="bold">C. How the muscle makes a negative capacitance</text>
+
+  <!-- left: C in series with the muscle source -->
+  <g fill="none" stroke="#222" stroke-width="2.5">
+    <path d="M200,830 V880 M168,880 H232 M168,896 H232 M200,896 V940"/>
+    <path d="M200,1000 V1040 M172,1040 H228 M182,1049 H218 M192,1058 H208"/>
+  </g>
+  <circle cx="200" cy="830" r="5"/>
+  <text x="200" y="818" text-anchor="middle">P (lumen)</text>
+  <circle cx="200" cy="970" r="30" fill="#fff" stroke="#c8431d" stroke-width="3"/>
+  <text x="200" y="962" text-anchor="middle" fill="#c8431d" font-size="18">+</text>
+  <text x="200" y="990" text-anchor="middle" fill="#c8431d" font-size="18">&#8722;</text>
+  <text x="156" y="894" text-anchor="end" font-weight="bold">C</text>
+  <text x="156" y="914" text-anchor="end" font-size="14" fill="#555">elastic wall</text>
+  <text x="244" y="964" fill="#c8431d" font-weight="bold">Pm = G P</text>
+  <text x="244" y="986" font-size="14" fill="#555">muscle pressure,</text>
+  <text x="244" y="1004" font-size="14" fill="#555">driven by P</text>
+  <text x="200" y="1090" text-anchor="middle">volume x = C (P &#8722; Pm) = C (1 &#8722; G) P</text>
+
+  <text x="520" y="950" text-anchor="middle" font-size="40">=</text>
+
+  <!-- right: C in parallel with NC -->
+  <g fill="none" stroke="#222" stroke-width="2.5">
+    <path d="M680,830 H880 M720,830 V880 M688,880 H752 M688,896 H752 M720,896 V1010 H880 M800,1010 V1030"/>
+    <path d="M772,1030 H828 M782,1039 H818 M792,1048 H808"/>
+  </g>
+  <path d="M880,830 V880 M848,880 H912 M848,896 H912 M880,896 V1010" fill="none" stroke="#c8431d" stroke-width="4"/>
+  <circle cx="800" cy="830" r="5"/>
+  <text x="800" y="818" text-anchor="middle">P (lumen)</text>
+  <text x="676" y="894" text-anchor="end" font-weight="bold">C</text>
+  <text x="924" y="894" fill="#c8431d" font-weight="bold">NC = &#8722;G C</text>
+  <text x="800" y="1090" text-anchor="middle">volume x = (C &#8722; G C) P</text>
+</svg>

@@ -21,6 +21,12 @@ constants are chosen, not measured.
 In [[Vessel_6]] the element became a [[Negative_Capacitance]] and
 pressure took over the role of g.
 
+In [[Vessel_8]] m reads only flow and h only pressure, as Revenko
+asked. NC alone then follows the flow and has no refractory period;
+the one-shot behaviour of [[Vessel_7]] came from the couplings
+`k m h` and `(1 - m)`. Each opening still ends in the beating artery
+because the flow of each pulse ends. h is now the mode switch.
+
 ## Sources
 
 - `vessel_5/ring_model.py`, function `monostable`

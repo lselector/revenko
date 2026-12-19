@@ -19,3 +19,7 @@ What changed in the wiki, oldest first.
 
 - Added [[Vessel_7]]; [[Negative_Capacitance]] gains the Miller explanation and the telegraph equation; linked from [[Vessel_6]]
 - [[Vessel_7]]: gates fitted to the rat recordings of a 4 mm segment (fit.py); relative flow trigger; slow vessel time constants
+
+## 2026-12-19
+
+- Added [[Vessel_8]] (m reads only flow, h only pressure; short refit); updated [[Monostable_Muscle]], [[Negative_Capacitance]], [[Vessel_7]]

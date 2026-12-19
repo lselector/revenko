@@ -59,6 +59,10 @@ equations (1) to (7) in Hodgkin-Huxley form and explains the
 - Coupled inactivation `(1 - m)` is not in HH; it follows real sodium
   channels (inactivation from the open state).
 
+## Next
+
+[[Vessel_8]]: m reads only flow, h only pressure; couplings removed.
+
 ## Sources
 
 - `vessel_7/vessel_7.md`, `vessel_7/ring_model.py`

@@ -169,3 +169,12 @@ Please fit the model to fit experimental data
 Please  change script "send_vessel_6.py" into "send_vessel.py" - and it should accept the directory (vessel_6 or vessel_7, ...) as a parameter. It should be creating the corresponding zip file automatically,
 and use the corresponding summary file
 (for example, summary_7.txt) in the body of the message.
+
+-------------------------------------------
+Revenko wrote:
+
+Я согласен с обозначениями m и h — полный аналог Х-Х.
+Пусть h зависит только от давление (то есть от напряжения), а m — только от потока крови (т.е. от электрического тока в модели. Нужны максимально простые функции с релаксационными уравнениями. 
+
+-------------------------------------------
+

@@ -1,0 +1,95 @@
+VESSEL 8: CHANGES, STATUS AND QUESTIONS
+19 December 2026
+
+A short companion to the full article, vessel_8.pdf.
+Section numbers below refer to that article.
+
+
+WHAT WAS ASKED
+
+- m and h as in Hodgkin-Huxley. h depends only on pressure (voltage),
+  m only on blood flow (current). The simplest functions, with
+  relaxation equations.
+- Separating the effects of voltage and current into different
+  variables is already a success.
+- h is the parameter that switches the active mode on and off.
+
+
+WHAT WAS DONE
+
+- Two gates, two signals (Section 3.2):
+    tau_m dm/dt = m_inf(Q) - m       m reads only the flow Q
+    tau_h dh/dt = h_inf(P) - h       h reads only the pressure P
+    G = G_max m h,  NC = -G C
+  Each steady curve is one sigmoid, each time constant one number.
+
+- Removed from version 7: the memory of recent flow (m read a flow
+  jump), the self-excitation k m h, and the factor (1 - m) that closed
+  h after every opening. Four constants fewer; five state variables
+  per ring instead of six.
+
+- h is the switch (Section 3.4). P_half, the pressure that half-closes
+  h, sets the mode: 13.5 mmHg after dissection (passive), 77 under a
+  moderate probe current (intermediate), 130 under 2 mA (active).
+
+- Short approximate refit to the rat recordings: 80 trials, 7 minutes.
+
+
+WHAT THE MODEL SHOWS
+
+  Target                           Rats                Version 8   Version 7
+  active / passive swing           11 (7 to 15)        8.4         9.7
+  active phase                     near 0 deg          28 deg      40 deg
+  narrowest point                  near BP peak, 30 ms 38 ms       43 ms
+  NC open                          about 50 ms         76 ms       60 ms
+  smallest intermediate swing      below passive       0.52        0.49
+  blood loss, phase crosses 90 deg 13 (8 to 15) mmHg   12 mmHg     20 to 25
+
+- The blood-loss threshold now fits. h opens because pressure falls,
+  and m opens at a low flow, so a 6 mmHg pulse is enough. No special
+  rule is needed.
+
+- NC alone is no longer a monostable. Under a step of flow it stays
+  open as long as the flow lasts (10 to 300 ms) and has no refractory
+  period. In the beating artery each opening still ends, because the
+  flow of each pulse ends.
+
+- A 20 cm artery in intermediate mode along its whole length now
+  carries the pulse with little loss: 75% of its height at 10 cm,
+  against 35% when passive. The beats stay equal. In version 7 the
+  same state grew the pulse to 144 mmHg with alternating beats.
+
+- A 20 cm artery active everywhere still amplifies the pulse to
+  200 mmHg at 10 cm. Only short active stretches are sensible.
+
+- A 4 mm active segment has phase 28 deg near the start of a 4 cm
+  artery and 2 deg in the middle of a 20 cm one: the surroundings of
+  the segment matter.
+
+
+STATUS
+
+- Done: the gates as specified, the fit, the segment in three modes,
+  blood loss, the wave along 200 rings.
+- Passed: numerical checks (transmission-line theory, blood volume,
+  finer rings).
+- Approximate: a short fit. Activation (5 ms) and muscle lag (10 ms)
+  stopped at their lower bounds.
+
+
+QUESTIONS FOR SERGEI REVENKO
+
+1. NC now follows the flow: open while blood flows in, no refractory
+   period. Is that right for the muscle, or should it be refractory
+   after a contraction? That would need a coupling between the gates
+   or a third gate.
+
+2. m reads the flow entering the ring, above its diastolic value. Is
+   this the flow you mean, or the flow through the ring, or its rate
+   of change?
+
+3. Is an activation of 5 ms and a muscle lag of 10 ms acceptable for a
+   rat femoral artery? The fit cannot work with slower values.
+
+4. In bled rats, was the active swing as large as under 2 mA probe
+   current, or small? The model predicts small.

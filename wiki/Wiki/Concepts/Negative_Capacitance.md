@@ -38,8 +38,12 @@ gives a worse answer. A lag `tau_w` limits the growth rate to
 `(|NC|/C - 1) / tau_w`. Saturation at 50 mmHg keeps the amplified pulse
 finite. Do not remove either one.
 
+In [[Vessel_8]] the gates read one signal each: m the flow, h the
+pressure. h switches the active mode on and off.
+
 ## Sources
 
 - `vessel_6/vessel_6.md`, sections 2 and 3
 - `vessel_7/vessel_7.md`, sections 2 and 3
+- `vessel_8/vessel_8.md`, section 3
 - S. V. Revenko, letter, December 2026

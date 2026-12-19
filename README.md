@@ -38,6 +38,14 @@ S. V. Revenko's electroangiology research (see
   Changes, status and open questions: `summary_7.txt`.
   Run: `cd vessel_7 && python run_cases.py > run.log` (15 min);
   refit: `python fit.py 1 > fit.log` (1 h).
+- `vessel_8/`: vessel_7 with Revenko's gates: m reads only blood flow
+  (current), h only pressure (voltage), each by one relaxation
+  equation. h switches the active mode on and off. The extra couplings
+  of vessel_7 are gone. Short refit (7 min) to the rat data; the
+  blood-loss threshold now fits. Article: `vessel_8.md` / `.pdf`.
+  Changes, status and open questions: `summary_8.txt`.
+  Run: `cd vessel_8 && python run_cases.py > run.log` (6 min);
+  refit: `python fit.py 1 > fit.log` (7 min).
 - `send_vessel.py`: email a model to Revenko, e.g.
   `python send_vessel.py vessel_7 --send` (without `--send` it only
   shows a preview). Zips the directory and puts `summary_N.txt` in
